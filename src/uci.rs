@@ -2,19 +2,110 @@ use crate::board::BoardState;
 use crate::search::SearchEngine;
 use crate::movegen::{Move, MoveGenerator};
 use std::io::{self, BufRead};
+use std::sync::{Arc, Condvar, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+/// Shared between the UCI loop and the search thread: tells a search that has already
+/// finished (`go infinite` / `go ponder`) when it may finally print `bestmove`.
+struct Release {
+    released: Mutex<bool>,
+    cv: Condvar,
+}
+
+impl Release {
+    fn new() -> Self {
+        Release { released: Mutex::new(false), cv: Condvar::new() }
+    }
+    fn release(&self) {
+        *self.released.lock().unwrap() = true;
+        self.cv.notify_all();
+    }
+    fn wait(&self) {
+        let mut g = self.released.lock().unwrap();
+        while !*g {
+            g = self.cv.wait(g).unwrap();
+        }
+    }
+}
+
+struct GoState {
+    handle: JoinHandle<()>,
+    release: Arc<Release>,
+    /// Time budget to enforce once `ponderhit` arrives (only set for `go ponder`).
+    ponder_budget_ms: Option<u64>,
+    pondering: bool,
+}
 
 pub struct UCIEngine {
     board: BoardState,
-    search_engine: SearchEngine,
+    search_engine: Arc<SearchEngine>,
     debug: bool,
+    current: Option<GoState>,
 }
+
+/// Fixed positions for the `bench` command (node-count signature of the search).
+const BENCH_FENS: [&str; 12] = [
+    "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10",
+    "r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 9",
+    "rnbq1rk1/pp2ppbp/3p1np1/2pP4/2P5/2N2N2/PP2PPPP/R1BQKB1R w KQ - 0 7",
+    "r2q1rk1/1b1nbppp/p2ppn2/1p4B1/3NP3/2N2P2/PPPQ2PP/2KR1B1R w - - 0 12",
+    "2rr2k1/pp3ppp/1q2pn2/3p4/3P4/P1N1PQ2/1P3PPP/2RR2K1 w - - 0 20",
+    "r4rk1/ppp2ppp/2n1bn2/3qp3/8/2PP1NP1/PP3PBP/R1BQ1RK1 w - - 0 11",
+    "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    "8/8/4k3/3p4/3P1K2/8/8/8 w - - 0 1",
+    "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+    "5rk1/pp3pp1/2p1b2p/q2p4/3P4/P1N1P1P1/1PQ2PBP/6K1 w - - 0 25",
+    "r1b2rk1/2q1bppp/p2p1n2/np2p3/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 0 14",
+];
 
 impl UCIEngine {
     pub fn new() -> Self {
+        let cores = thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
         UCIEngine {
             board: BoardState::default(),
-            search_engine: SearchEngine::new(4),
+            search_engine: Arc::new(SearchEngine::new(cores.min(4))),
             debug: false,
+            current: None,
+        }
+    }
+
+    /// Stop any running search and wait for its `bestmove` to be printed.
+    fn finish_search(&mut self) {
+        if let Some(g) = self.current.take() {
+            self.search_engine.stop();
+            g.release.release();
+            let _ = g.handle.join();
+        }
+    }
+
+    /// Fixed-depth, single-thread benchmark: prints a deterministic node signature.
+    /// Usage: bench [depth]  (default 11)
+    fn bench_cmd(&mut self, args: &[&str]) {
+        self.finish_search();
+        let depth: u8 = args.first().and_then(|v| v.parse().ok()).unwrap_or(11);
+        let prev_threads = self.search_engine.threads();
+        if let Some(e) = Arc::get_mut(&mut self.search_engine) {
+            e.set_threads(1);
+        }
+        let start = std::time::Instant::now();
+        let mut total = 0u64;
+        for fen in BENCH_FENS.iter() {
+            let board = match BoardState::from_fen(fen) {
+                Ok(b) => b,
+                Err(_) => continue,
+            };
+            self.search_engine.new_game();
+            let r = self.search_engine.search(board, depth, None);
+            total += r.nodes;
+            println!("bench {} nodes {}", fen, r.nodes);
+        }
+        let ms = start.elapsed().as_millis().max(1);
+        println!("Nodes searched: {}", total);
+        println!("Nodes/second: {}", (total as u128 * 1000 / ms) as u64);
+        if let Some(e) = Arc::get_mut(&mut self.search_engine) {
+            e.set_threads(prev_threads);
         }
     }
 
@@ -76,6 +167,8 @@ impl UCIEngine {
                 }
             }
         }
+        // stdin closed or `quit`: never leave a search thread running.
+        self.finish_search();
     }
 
     fn handle_command(&mut self, command: &str) -> bool {
@@ -87,17 +180,31 @@ impl UCIEngine {
         match parts[0] {
             "uci" => self.uci(),
             "isready" => self.isready(),
-            "ucinewgame" => self.ucinewgame(),
-            "position" => self.position(&parts[1..]),
+            "ucinewgame" => {
+                self.finish_search();
+                self.ucinewgame()
+            }
+            "position" => {
+                self.finish_search();
+                self.position(&parts[1..])
+            }
             "go" => self.go(&parts[1..]),
             "stop" => self.stop(),
-            "quit" => return false,
+            "ponderhit" => self.ponderhit(),
+            "bench" => self.bench_cmd(&parts[1..]),
+            "quit" => {
+                self.finish_search();
+                return false;
+            }
             "debug" => {
                 if parts.len() > 1 {
                     self.debug = parts[1] == "on";
                 }
             }
-            "setoption" => self.setoption(&parts[1..]),
+            "setoption" => {
+                self.finish_search();
+                self.setoption(&parts[1..])
+            }
             "d" => self.display(),
             "perft" => self.perft_cmd(&parts[1..]),
             "evalterms" => crate::eval::Evaluator::debug_terms(&self.board),
@@ -115,10 +222,13 @@ impl UCIEngine {
         println!("id name RustChessEngine v6.0");
         println!("id author Enhanced Rust Team");
         println!("option name Hash type spin default 512 min 16 max 32768");
-        println!("option name Threads type spin default 4 min 1 max 256");
+        println!("option name Threads type spin default {} min 1 max 256", self.search_engine.threads());
         println!("option name ClearHash type button");
         println!("option name MultiPV type spin default 1 min 1 max 5");
         println!("option name Contempt type spin default 20 min -100 max 100");
+        println!("option name Ponder type check default false");
+        println!("option name BrilliancyBias type spin default 15 min 0 max 50");
+        println!("option name FullBudget type check default false");
         println!("uciok");
     }
 
@@ -188,6 +298,11 @@ impl UCIEngine {
         let mut winc = 0;
         let mut binc = 0;
         let mut movestogo = 40;
+        let mut infinite = false;
+        let mut ponder = false;
+        let mut node_limit: u64 = 0;
+
+        self.finish_search();
 
         let mut i = 0;
         while i < args.len() {
@@ -251,7 +366,20 @@ impl UCIEngine {
                 "infinite" => {
                     depth = 100;
                     time_ms = None;
+                    infinite = true;
                     i += 1;
+                }
+                "ponder" => {
+                    ponder = true;
+                    i += 1;
+                }
+                "nodes" => {
+                    if i + 1 < args.len() {
+                        node_limit = args[i + 1].parse().unwrap_or(0);
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
                 }
                 _ => i += 1,
             }
@@ -326,22 +454,69 @@ impl UCIEngine {
             println!("info string Position is drawn");
         }
 
-        // Search
-        let result = self.search_engine.search(
-            self.board.clone(),
-            depth,
-            time_ms,
-        );
-
-        if let Some(best_move) = result.best_move {
-            println!("bestmove {}", best_move.to_uci());
-        } else {
-            println!("bestmove 0000");
+        // While pondering the clock is not running: search without a deadline and remember
+        // the budget so `ponderhit` can start the timer.
+        let ponder_budget_ms = if ponder { time_ms } else { None };
+        if ponder {
+            time_ms = None;
+            depth = 100;
         }
+        let hold = infinite || ponder;
+
+        self.search_engine.set_node_limit(node_limit);
+        let engine = Arc::clone(&self.search_engine);
+        let release = Arc::new(Release::new());
+        let release_thread = Arc::clone(&release);
+        let board = self.board.clone();
+
+        let handle = thread::spawn(move || {
+            let result = engine.search(board.clone(), depth, time_ms);
+            // `go infinite` / `go ponder` must not answer until told to.
+            if hold {
+                release_thread.wait();
+            }
+            match result.best_move {
+                Some(best) => {
+                    // Offer the second PV move as the ponder move when it is legal.
+                    let mut line = format!("bestmove {}", best.to_uci());
+                    if result.pv.len() >= 2 && result.pv[0] == best {
+                        let mut after = board.clone();
+                        after.make_move(&best);
+                        let legal = MoveGenerator::generate_legal_moves(&after);
+                        if legal.iter().any(|m| *m == result.pv[1]) {
+                            line.push_str(&format!(" ponder {}", result.pv[1].to_uci()));
+                        }
+                    }
+                    println!("{}", line);
+                }
+                None => println!("bestmove 0000"),
+            }
+        });
+
+        self.current = Some(GoState { handle, release, ponder_budget_ms, pondering: ponder });
     }
 
     fn stop(&mut self) {
-        self.search_engine.stop();
+        // Stop the running search, let it print its bestmove, and wait for that.
+        self.finish_search();
+    }
+
+    /// The opponent played the predicted move: the pondering search becomes a normal timed
+    /// search. It keeps running; a timer thread stops it when the allocated time is used.
+    fn ponderhit(&mut self) {
+        let engine = Arc::clone(&self.search_engine);
+        if let Some(g) = self.current.as_mut() {
+            if g.pondering {
+                g.pondering = false;
+                g.release.release();
+                if let Some(ms) = g.ponder_budget_ms {
+                    thread::spawn(move || {
+                        thread::sleep(Duration::from_millis(ms));
+                        engine.stop();
+                    });
+                }
+            }
+        }
     }
 
     fn setoption(&mut self, args: &[&str]) {
@@ -387,7 +562,9 @@ impl UCIEngine {
             }
             "threads" => {
                 if let Ok(threads) = value.parse::<usize>() {
-                    self.search_engine.set_threads(threads);
+                    if let Some(e) = Arc::get_mut(&mut self.search_engine) {
+                        e.set_threads(threads);
+                    }
                     if self.debug {
                         println!("info string Threads set to {}", threads);
                     }
@@ -395,7 +572,9 @@ impl UCIEngine {
             }
             "multipv" => {
                 if let Ok(count) = value.parse::<usize>() {
-                    self.search_engine.set_multi_pv(count);
+                    if let Some(e) = Arc::get_mut(&mut self.search_engine) {
+                        e.set_multi_pv(count);
+                    }
                     if self.debug {
                         println!("info string MultiPV set to {}", count);
                     }
@@ -403,11 +582,21 @@ impl UCIEngine {
             }
             "contempt" => {
                 if let Ok(contempt) = value.parse::<i32>() {
-                    self.search_engine.contempt = contempt;
+                    if let Some(e) = Arc::get_mut(&mut self.search_engine) {
+                        e.contempt = contempt;
+                    }
                     if self.debug {
                         println!("info string Contempt set to {}", contempt);
                     }
                 }
+            }
+            "brilliancybias" => {
+                if let Ok(cp) = value.parse::<i32>() {
+                    self.search_engine.set_brilliancy_bias(cp);
+                }
+            }
+            "fullbudget" => {
+                self.search_engine.set_full_budget(value.eq_ignore_ascii_case("true"));
             }
             _ => {}
         }

@@ -1,5 +1,6 @@
 mod board;
 mod bitboard;
+mod brilliance;
 mod movegen;
 mod search;
 mod eval;

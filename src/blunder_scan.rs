@@ -2,7 +2,8 @@
 //! (as judged by Stockfish), plus what the engine itself thinks of those positions.
 //!   blunder_scan <log> <game_no> <W|B> [sf_depth] [engine_ms] [threshold_cp]
 #![allow(dead_code, unused_imports, unused_variables)]
-mod bitboard; mod board; mod eval; mod movegen; mod opening_book; mod search; mod zobrist;
+mod bitboard;
+mod brilliance; mod board; mod eval; mod movegen; mod opening_book; mod search; mod zobrist;
 use board::{BoardState, Color};
 use eval::Evaluator;
 use search::SearchEngine;

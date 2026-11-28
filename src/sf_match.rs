@@ -10,6 +10,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 mod bitboard;
+mod brilliance;
 mod board;
 mod eval;
 mod movegen;

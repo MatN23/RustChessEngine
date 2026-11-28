@@ -1,194 +1,78 @@
-# Rust Chess Engine
+# RustChessEngine
 
-This repository contains a Rust chess engine with an experimental search/evaluation stack, Python bindings, a UCI engine binary, and a native Lichess bot. The code is actively evolving; the current structure reflects a more recent engine and bot implementation than the older README versions.
+A chess engine written in pure Rust: bitboards, magic move generation, a Lazy-SMP principal-variation
+search, a handcrafted tapered evaluation, a UCI front end and a native Lichess bot. There is no Python
+and no PyO3 anywhere in the build.
 
-## What is in this repo
+No Elo figure is claimed here. Strength depends on hardware, threads and time control; measure it with
+the tools below (`sf_match`) on your own machine.
 
-The project includes multiple entry points:
+## Build
 
-- `src/main.rs` -> UCI engine binary (`chess_uci`)
-- `src/lichess_main.rs` -> native Lichess bot (`lichess_bot`)
-- `src/lib.rs` -> Python extension module, enabled by the `python` feature
-- `src/sf_match.rs` -> Stockfish comparison/match runner
-- `src/blunder_scan.rs` -> analysis tool for Stockfish-labelled blunders
-
-## Current engine features
-
-The current engine is a Rust implementation with:
-
-- board representation and move generation
-- legal move generation and attack detection
-- transposition-table based search
-- alpha-beta style search with move ordering and pruning heuristics
-- evaluation using material, piece-square tables, king safety, mobility, pawn structure, and tactical checks
-- repetition and terminal position handling
-- UCI option support for hash size, threads, multipv, and contempt
-- Python access through `PyChessEngine` and `PyBoardState`
-
-The code is not a thin wrapper around Stockfish; it is a native Rust engine using its own search and evaluation logic.
-
-## Build requirements
-
-- Rust 1.70+
-- Python 3.8+ if using the Python extension
-- pip
-- `maturin` for Python builds
-
-## Building
-
-Default build includes the Python extension feature:
-
-```bash
+```
 cargo build --release
 ```
 
-Python bindings:
+Binaries (in `target/release/`):
 
-```bash
-git clone https://github.com/MatN23/RustChessEngine.git
-cd RustChessEngine
-python3 -m pip install maturin
-maturin develop --release --features python
+| binary         | purpose                                                              |
+|----------------|----------------------------------------------------------------------|
+| `chess_uci`    | UCI engine for GUIs and match runners                                |
+| `lichess_bot`  | native Lichess bot (token via `LICHESS_TOKEN`)                       |
+| `sf_match`     | plays the engine against Stockfish configured like a Lichess AI level |
+| `blunder_scan` | analysis helper for finding blunders in game logs                    |
+
+## UCI
+
+Supported: `uci`, `isready`, `ucinewgame`, `position`, `go` (`depth`, `movetime`, `nodes`, `wtime/btime/winc/binc`,
+`movestogo`, `infinite`, `ponder`), `stop`, `ponderhit`, `setoption`, `debug`, `quit`. Searches run on their own
+thread, so `isready` and `stop` are answered while thinking. Extra commands: `perft <n>`, `bench [depth]`
+(deterministic single-thread node signature), `d`, `evalterms`.
+
+| option          | default | meaning                                                                  |
+|-----------------|---------|--------------------------------------------------------------------------|
+| Hash            | 512     | transposition table size in MB                                           |
+| Threads         | cores (max 4) | Lazy-SMP threads                                                  |
+| MultiPV         | 1       | number of principal variations (1-5)                                     |
+| Contempt        | 20      | draw avoidance in centipawns                                             |
+| Ponder          | false   | accept `go ponder`                                                       |
+| FullBudget      | false   | keep the result of an interrupted iteration, use nearly all of the time  |
+| BrilliancyBias  | 15      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
+| ClearHash       | -       | clear the transposition table                                            |
+
+## Brilliant moves
+
+`src/brilliance.rs` defines what counts as brilliant and the engine reports it:
+
+* A **brilliancy** is a move that gives up at least a minor piece's worth of material on its destination
+  square (static exchange evaluation, captures and quiet moves alike), that search nevertheless scores
+  between -60 and +600 cp at depth 8 or more. The engine prints
+  `info string brilliant move <move> (gives up N cp, search score S cp at depth D)`.
+* **BrilliancyBias** lets such a sacrifice win a tie: root moves are searched with the window lowered by
+  the bias, and a qualifying sacrifice gets at most `bias` centipawns of credit. It can only reorder moves
+  the search already rates within `bias` centipawns of each other, never choose a clearly worse move, and
+  it is disabled near mate scores and when the position is already clearly winning or losing.
+* Search itself does not prune sacrifices (no SEE pruning of captures; checks are never reduced or
+  futility-pruned), so sacrifices are judged by calculation.
+
+## Tests
+
+```
+cargo test --release
 ```
 
-Standalone UCI binary without the Python feature:
+* unit tests inside the modules (movegen, search, eval, Lichess client, brilliance);
+* `tests/perft.rs` - reference perft counts on ten standard positions;
+* `tests/uci_protocol.rs` - protocol tests against the real binary (`go infinite` + `stop`, `go nodes`,
+  `ponderhit`, movetime budget, deterministic `bench`, mate/no-move reporting).
 
-```bash
-cargo build --release --bin chess_uci --no-default-features
+## Measuring strength
+
+```
+cargo run --release --bin sf_match -- <level 1-8> <think_ms> <games> [stockfish] [threads] [hash_mb]
 ```
 
-Native Lichess bot:
-
-```bash
-cargo build --release --bin lichess_bot --no-default-features
-```
-
-## Running the engine
-
-### UCI engine
-
-```bash
-cargo run --release --bin chess_uci
-```
-
-The UCI binary implements standard commands such as:
-
-- `uci`
-- `isready`
-- `ucinewgame`
-- `position ...`
-- `go ...`
-- `stop`
-- `quit`
-- `d`
-- `perft <depth>`
-- `evalterms`
-
-It exposes UCI options including:
-
-- `Hash`
-- `Threads`
-- `MultiPV`
-- `Contempt`
-- `ClearHash`
-
-### Python
-
-```python
-import chess_engine
-
-engine = chess_engine.PyChessEngine(threads=4)
-result = engine.search(
-    fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-    depth=12,
-    time_ms=5000,
-)
-
-print(result)
-```
-
-The Python API exposes:
-
-- `PyChessEngine.new(threads=None)`
-- `search(fen, depth=None, time_ms=None)`
-- `new_game()`
-- `set_threads(n)`
-- `set_multi_pv(n)`
-- `set_hash_size(mb)`
-- `set_contempt(value)`
-- `stop()`
-- `PyBoardState` helpers for FEN parsing and move application
-
-### Lichess bot
-
-```bash
-LICHESS_TOKEN=YOUR_TOKEN cargo run --release --no-default-features --bin lichess_bot -- YOUR_TOKEN
-```
-
-The bot reads configuration from environment variables and CLI arguments, and it is designed to connect directly to Lichess with its own game loop and timing logic rather than delegating to a Python subprocess.
-
-## Additional tools
-
-### Stockfish match runner
-
-```bash
-cargo run --release --bin sf_match -- 5 200 10 /usr/games/stockfish 1 512
-```
-
-This plays the engine against Stockfish for benchmarking and match analysis.
-
-### Blunder scanner
-
-```bash
-cargo run --release --bin blunder_scan -- <logfile> <game_no> <W|B> [sf_depth] [engine_ms] [threshold_cp]
-```
-
-This reads a game log and reports big evaluation swings compared to Stockfish.
-
-## Repo layout
-
-```text
-RustChessEngine/
-|-- Cargo.toml
-|-- README.md
-|-- LICENSE
-|-- src/
-|   |-- lib.rs
-|   |-- main.rs
-|   |-- lichess_main.rs
-|   |-- board.rs
-|   |-- bitboard.rs
-|   |-- movegen.rs
-|   |-- search.rs
-|   |-- eval.rs
-|   |-- uci.rs
-|   |-- zobrist.rs
-|   |-- opening_book.rs
-|   |-- sf_match.rs
-|   |-- blunder_scan.rs
-|   |-- lichess/
-|   |   |-- bot.rs
-|   |   |-- client.rs
-|   |   |-- game.rs
-|   |   |-- timing.rs
-|   |   |-- tests.rs
-|   |   `-- ...
-|-- build_and_install.sh
-|-- debug_build.sh
-|-- test_engine.py
-`-- .gitignore
-```
-
-## Testing
-
-```bash
-cargo test
-```
-
-At the moment this project is best viewed as an active engine-and-bot codebase rather than a finished production chess engine. The main targets are the native engine, the UCI interface, the Python bindings, and the Lichess bot loop.
-
-## Acknowledgements
-
-- [Stockfish](https://github.com/official-stockfish/Stockfish)
-- [Chess Programming Wiki](https://www.chessprogramming.org/)
-- [PyO3](https://github.com/PyO3/pyo3)
+Level 1-8 mirrors the fishnet configuration used by Lichess AI (skill, depth and move time). Level 0
+plays against another UCI binary (`sf_match 0 <ms> <games> /path/to/other_engine`), which is the way to
+A/B two builds. Sixteen games cannot resolve small differences; use hundreds of games before trusting a
+change, and never quote a rating from a handful of games.
