@@ -324,10 +324,14 @@ impl Evaluator {
             board, Color::Black as usize, white_attacks, black_attacks,
         );
 
+        // `white_risk` is the value of WHITE pieces that Black attacks (and vice versa). The
+        // attacker only collects if it is on the move; otherwise the victim's side can still
+        // save the piece, so the threat is worth much less. (The weights used to be attached to
+        // the victim's side, which made a mere threat look better than capturing the piece.)
         let white_attacker_weight = if board.side_to_move == Color::White { 65 } else { 20 };
         let black_attacker_weight = if board.side_to_move == Color::Black { 65 } else { 20 };
         let evaluation =
-            (black_risk * black_attacker_weight - white_risk * white_attacker_weight) / 100;
+            (black_risk * white_attacker_weight - white_risk * black_attacker_weight) / 100;
         let side_to_move_has_hanging_piece = if board.side_to_move == Color::White {
             white_risk > 0
         } else {
@@ -1635,6 +1639,31 @@ fn build_attack_map(board: &BoardState, color: usize, tables: &AttackTables) -> 
 mod evaluation_regression_tests {
     use super::*;
     use crate::board::BoardState;
+
+    /// A loose enemy piece is worth more to the side that is on the move (it can take it now)
+    /// than to the side that is not (the victim can still save it). The weights used to be
+    /// attached to the victim's side, so a mere threat scored higher than taking the piece.
+    #[test]
+    fn hanging_piece_credit_goes_to_the_side_that_can_capture() {
+        // White queen h5 attacks the undefended black bishop on h2 (black's queen is blocked
+        // by its own h7 pawn). Same placement, different side to move.
+        let eval = |fen: &str| {
+            let b = BoardState::from_fen(fen).unwrap();
+            Evaluator::hanging_piece_evaluation(
+                &b,
+                build_attack_map(&b, 0, &ATTACK_TABLES),
+                build_attack_map(&b, 1, &ATTACK_TABLES),
+            )
+            .0
+        };
+        let white_to_move = eval("7q/kp5p/p7/2p4Q/P7/2N1P3/1PP4b/2K5 w - - 5 34");
+        let black_to_move = eval("7q/kp5p/p7/2p4Q/P7/2N1P3/1PP4b/2K5 b - - 5 34");
+        assert!(white_to_move > 0, "white can take a free bishop: {white_to_move}");
+        assert!(
+            white_to_move > black_to_move,
+            "credit must be larger when the attacker is on the move: {white_to_move} vs {black_to_move}"
+        );
+    }
 
     #[test]
     fn dead_material_evaluates_to_zero() {
