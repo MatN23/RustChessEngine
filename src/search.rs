@@ -53,6 +53,27 @@ pub struct SearchResult {
     pub pv: Vec<Move>,
 }
 
+/// One legal root move and the score the search gave it, from the side to move's point of view.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RootMoveScore {
+    pub mv: Move,
+    pub score: i32,
+    /// `false` when the move failed low against the scoring window: `score` is then only an upper
+    /// bound and the move is known to be at least `window` centipawns worse than the best move.
+    pub exact: bool,
+}
+
+/// Result of [`SearchEngine::score_root_moves`].
+#[derive(Clone, Debug, Default)]
+pub struct RootScores {
+    /// Every legal root move, best first.
+    pub moves: Vec<RootMoveScore>,
+    /// Depth of the last fully completed iteration (0 = static evaluation only).
+    pub depth: u8,
+    /// Nodes searched.
+    pub nodes: u64,
+}
+
 pub struct SearchEngine {
     tt: Arc<RwLock<TranspositionTable>>,
     threads: usize,
@@ -1552,6 +1573,118 @@ fn order_captures_internal(&self, board: &BoardState, captures: &mut MoveList) {
         false
     }
 
+    /// Scores every legal root move with the engine's own search, for reduced-strength play.
+    ///
+    /// This is a separate entry point: [`SearchEngine::search`] and everything it calls are not
+    /// touched, so full-strength play is unaffected. It runs on the first search thread only and
+    /// uses iterative deepening up to `max_depth`. Each move after the first is searched with a
+    /// lower bound of `best - window_cp`, so moves that are clearly worse than the best one are cut
+    /// off cheaply and reported with `exact == false`; moves inside the window get exact scores.
+    ///
+    /// `node_budget` (0 = unlimited) bounds the total work. The engine checks the budget in blocks
+    /// of 2048 nodes, so very small budgets are not honoured precisely. An iteration that the
+    /// budget interrupts is discarded and the previous complete iteration is returned; if even
+    /// depth 1 cannot finish, the result is the static evaluation of each move (`depth == 0`).
+    ///
+    /// The previous node limit is restored before returning and no opening book is consulted.
+    pub fn score_root_moves(
+        &self,
+        board: &BoardState,
+        max_depth: u8,
+        node_budget: u64,
+        window_cp: i32,
+    ) -> RootScores {
+        let _search_guard = self.search_lock.lock();
+
+        self.nodes.store(0, Ordering::Relaxed);
+        self.stop.store(false, Ordering::Relaxed);
+        self.helper_stop.store(false, Ordering::Relaxed);
+        self.tt.read().increment_age();
+        for thread_data in self.thread_data.iter() {
+            thread_data.lock().new_search();
+        }
+
+        let mut legal = MoveGenerator::generate_legal_moves(board);
+        if legal.is_empty() {
+            return RootScores::default();
+        }
+
+        // Static fallback, used if the node budget stops even the first iteration.
+        let mut best_result: Vec<RootMoveScore> = legal
+            .iter()
+            .map(|&mv| {
+                let mut child = board.clone();
+                child.make_move(&mv);
+                RootMoveScore { mv, score: -Evaluator::evaluate(&child), exact: true }
+            })
+            .collect();
+        best_result.sort_by(|a, b| b.score.cmp(&a.score));
+        let mut completed_depth: u8 = 0;
+
+        let window = window_cp.max(0);
+        let previous_limit = self.node_limit.swap(node_budget, Ordering::Relaxed);
+        let start_time = Instant::now();
+        let mut thread_data = self.thread_data[0].lock();
+        self.order_moves_internal(board, &mut legal, None, 0, &mut thread_data);
+        let mut order: Vec<Move> = legal.iter().copied().collect();
+
+        for depth in 1..=max_depth.max(1) {
+            let mut scored: Vec<RootMoveScore> = Vec::with_capacity(order.len());
+            let mut best = -INFINITY;
+            let mut interrupted = false;
+
+            for &mv in &order {
+                let mut child = board.clone();
+                let root_mover = board.piece_at(mv.from).map_or(0, |(p, _)| p as usize);
+                thread_data.prev_move[1] = Some(mv);
+                thread_data.prev_idx[1] = root_mover * 64 + mv.to as usize;
+                child.make_move(&mv);
+
+                // First move: full window. Later moves: only scores above `best - window` matter.
+                let lower = if scored.is_empty() { -INFINITY } else { (best - window).max(-INFINITY) };
+                let score = -self.pvs(
+                    &child, depth - 1, -INFINITY, -lower, 1, true, 0,
+                    start_time, None, None, &mut thread_data,
+                );
+
+                if self.halted(&thread_data) {
+                    interrupted = true;
+                    break;
+                }
+
+                let exact = scored.is_empty() || score > lower;
+                if exact && score > best {
+                    best = score;
+                }
+                scored.push(RootMoveScore { mv, score, exact });
+            }
+
+            if interrupted {
+                break;
+            }
+
+            scored.sort_by(|a, b| b.score.cmp(&a.score));
+            order = scored.iter().map(|s| s.mv).collect();
+            best_result = scored;
+            completed_depth = depth;
+
+            // A forced mate for the side to move cannot be improved on by searching deeper.
+            if best > MATE_SCORE - MAX_PLY as i32 {
+                break;
+            }
+        }
+
+        self.flush_thread_nodes(&mut thread_data);
+        drop(thread_data);
+        self.node_limit.store(previous_limit, Ordering::Relaxed);
+
+        RootScores {
+            moves: best_result,
+            depth: completed_depth,
+            nodes: self.nodes.load(Ordering::Relaxed),
+        }
+    }
+
     pub fn new_game(&self) {
         let _search_guard = self.search_lock.lock();
         // A new game has different repetition and rule-50 history. Clear
@@ -2704,5 +2837,108 @@ mod search_regression_tests {
             assert!(r.best_move.is_some());
             assert!(t.elapsed() < Duration::from_millis(500), "forced move took {:?} (full budget {})", t.elapsed(), on);
         }
+    }
+
+    // ---- score_root_moves: root scoring for reduced-strength play ------------------------------
+
+    const SCORING_POSITIONS: [&str; 3] = [
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+    ];
+
+    fn scoring_engine() -> SearchEngine {
+        let e = SearchEngine::new(1);
+        e.set_hash_size(16);
+        e
+    }
+
+    #[test]
+    fn root_scores_cover_exactly_the_legal_moves_best_first() {
+        let e = scoring_engine();
+        for fen in SCORING_POSITIONS {
+            let b = BoardState::from_fen(fen).unwrap();
+            let legal = MoveGenerator::generate_legal_moves(&b);
+            let r = e.score_root_moves(&b, 4, 0, 200);
+            assert_eq!(r.moves.len(), legal.len(), "{fen}");
+            for m in legal.iter() {
+                assert!(r.moves.iter().filter(|s| s.mv == *m).count() == 1, "{fen}: {} missing or duplicated", m.to_uci());
+            }
+            assert!(r.moves.windows(2).all(|w| w[0].score >= w[1].score), "{fen}: not sorted");
+            assert!(r.moves[0].exact);
+            assert_eq!(r.depth, 4, "{fen}");
+            assert!(r.nodes > 0);
+        }
+    }
+
+    #[test]
+    fn inexact_root_moves_are_at_least_a_window_worse_than_the_best() {
+        let e = scoring_engine();
+        let b = BoardState::from_fen(SCORING_POSITIONS[1]).unwrap();
+        let r = e.score_root_moves(&b, 4, 0, 100);
+        let best = r.moves[0].score;
+        let inexact = r.moves.iter().filter(|s| !s.exact).count();
+        assert!(inexact > 0, "a 100 cp window should cut off some of 48 moves");
+        for s in r.moves.iter().filter(|s| !s.exact) {
+            assert!(s.score <= best - 100, "{} scored {} against best {}", s.mv.to_uci(), s.score, best);
+        }
+    }
+
+    #[test]
+    fn root_scoring_finds_a_mate_in_one_and_stops_deepening() {
+        let e = scoring_engine();
+        let b = BoardState::from_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1").unwrap();
+        let r = e.score_root_moves(&b, 10, 0, 200);
+        assert_eq!(r.moves[0].mv.to_uci(), "d1d8");
+        assert!(r.moves[0].score > MATE_SCORE - MAX_PLY as i32);
+        assert!(r.depth < 10, "kept deepening after a forced mate (depth {})", r.depth);
+    }
+
+    #[test]
+    fn root_scoring_node_budget_is_respected_and_the_previous_limit_restored() {
+        let e = scoring_engine();
+        e.set_node_limit(12_345);
+        let b = BoardState::from_fen(SCORING_POSITIONS[1]).unwrap();
+        let legal = MoveGenerator::generate_legal_moves(&b).len();
+        let r = e.score_root_moves(&b, 30, 10_000, 200);
+        assert_eq!(e.node_limit.load(Ordering::Relaxed), 12_345);
+        assert!(r.nodes <= 10_000 + 2 * 2048, "searched {} nodes on a 10k budget", r.nodes);
+        assert!(r.depth < 30);
+        assert_eq!(r.moves.len(), legal, "an interrupted search must still return every legal move");
+    }
+
+    #[test]
+    fn root_scoring_with_tiny_budgets_still_returns_every_move() {
+        for budget in [1u64, 500, 3_000, 5_000] {
+            let e = scoring_engine();
+            for fen in SCORING_POSITIONS {
+                let b = BoardState::from_fen(fen).unwrap();
+                let legal = MoveGenerator::generate_legal_moves(&b).len();
+                let r = e.score_root_moves(&b, 12, budget, 300);
+                assert_eq!(r.moves.len(), legal, "budget {budget}, {fen}");
+            }
+        }
+    }
+
+    #[test]
+    fn root_scoring_has_nothing_to_return_without_legal_moves() {
+        let e = scoring_engine();
+        for fen in ["rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"] {
+            let b = BoardState::from_fen(fen).unwrap();
+            assert!(e.score_root_moves(&b, 4, 0, 200).moves.is_empty(), "{fen}");
+        }
+    }
+
+    #[test]
+    fn root_scoring_leaves_the_engine_usable_for_ordinary_searches() {
+        let e = scoring_engine();
+        let b = BoardState::from_fen(SCORING_POSITIONS[1]).unwrap();
+        for _ in 0..3 {
+            e.score_root_moves(&b, 5, 30_000, 250);
+            let r = e.search(b.clone(), 4, None);
+            assert!(MoveGenerator::generate_legal_moves(&b).contains(&r.best_move.unwrap()));
+        }
+        e.new_game();
+        assert!(e.search(b.clone(), 4, None).best_move.is_some());
     }
 }

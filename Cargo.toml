@@ -20,6 +20,10 @@ name = "sf_match"
 path = "src/sf_match.rs"
 
 [[bin]]
+name = "elo_bench"
+path = "src/elo_bench.rs"
+
+[[bin]]
 name = "blunder_scan"
 path = "src/blunder_scan.rs"
 

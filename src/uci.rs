@@ -1,5 +1,9 @@
 use crate::board::BoardState;
-use crate::search::SearchEngine;
+use crate::difficulty::{catalog, CalibrationTable, DifficultyProfile, MAX_ELO, MIN_ELO};
+use crate::move_picker::choose_move_detailed;
+use crate::search::{SearchEngine, MATE_SCORE};
+use rand::rngs::StdRng;
+use rand::SeedableRng;
 use crate::movegen::{Move, MoveGenerator};
 use std::io::{self, BufRead};
 use std::sync::{Arc, Condvar, Mutex};
@@ -42,6 +46,18 @@ pub struct UCIEngine {
     search_engine: Arc<SearchEngine>,
     debug: bool,
     current: Option<GoState>,
+    /// `UCI_LimitStrength`: play at `uci_elo` instead of full strength. Off by default.
+    limit_strength: bool,
+    /// `UCI_Elo`: target Elo of the reduced-strength opponent. `MAX_ELO` means full strength.
+    uci_elo: u32,
+    /// `Seed`: 0 picks a fresh random seed; any other value makes move selection reproducible.
+    seed: u64,
+    /// Saved calibration results (`CalibrationFile`); empty unless a file was loaded.
+    calibration: CalibrationTable,
+    /// Path of the loaded calibration file, if any (reported by `difficulties`).
+    calibration_path: Option<String>,
+    /// Randomness for reduced-strength move selection only. Full-strength search never uses it.
+    rng: Arc<Mutex<StdRng>>,
 }
 
 /// Fixed positions for the `bench` command (node-count signature of the search).
@@ -68,7 +84,76 @@ impl UCIEngine {
             search_engine: Arc::new(SearchEngine::new(cores.min(4))),
             debug: false,
             current: None,
+            limit_strength: false,
+            uci_elo: MAX_ELO,
+            seed: 0,
+            calibration: CalibrationTable::default(),
+            calibration_path: None,
+            rng: Arc::new(Mutex::new(StdRng::from_entropy())),
         }
+    }
+
+    /// The reduced-strength profile in force, or `None` for full strength (the default).
+    fn active_profile(&self) -> Option<DifficultyProfile> {
+        if !self.limit_strength {
+            return None;
+        }
+        let profile = self.calibration.apply(DifficultyProfile::for_target_elo(self.uci_elo));
+        if profile.full_strength {
+            None
+        } else {
+            Some(profile)
+        }
+    }
+
+    /// Restarts the selection RNG: from `Seed` when one is set, otherwise from fresh entropy.
+    fn reseed(&mut self) {
+        let rng = if self.seed == 0 { StdRng::from_entropy() } else { StdRng::seed_from_u64(self.seed) };
+        *self.rng.lock().unwrap() = rng;
+    }
+
+    /// `go` for a reduced-strength profile: scores the root moves, applies the blunder check and
+    /// picks a move. `go depth` and `go nodes` can only lower the profile's limits.
+    fn go_limited(&mut self, mut profile: DifficultyProfile, depth: u8, node_limit: u64) {
+        profile.max_depth = profile.max_depth.min(depth.max(1));
+        if node_limit > 0 {
+            profile.node_budget = profile.node_budget.min(node_limit);
+        }
+        let engine = Arc::clone(&self.search_engine);
+        let board = self.board.clone();
+        let rng = Arc::clone(&self.rng);
+        let handle = thread::spawn(move || {
+            let chosen = {
+                let mut rng = rng.lock().unwrap();
+                choose_move_detailed(&engine, &board, &profile, None, &mut *rng)
+            };
+            match chosen {
+                Some(c) => {
+                    if c.depth > 0 {
+                        let pv = c.mv.to_uci();
+                        if c.best_score.abs() > MATE_SCORE - 100 {
+                            let mate_in = (MATE_SCORE - c.best_score.abs() + 1) / 2;
+                            let mate_in = if c.best_score > 0 { mate_in } else { -mate_in };
+                            println!("info depth {} score mate {} nodes {} pv {}", c.depth, mate_in, c.nodes, pv);
+                        } else {
+                            println!("info depth {} score cp {} nodes {} pv {}", c.depth, c.best_score, c.nodes, pv);
+                        }
+                    }
+                    println!(
+                        "info string difficulty {} target {} pick {:?} rank {} loss {}",
+                        profile.label.replace(' ', "_"), profile.target_elo, c.pick.kind, c.pick.rank, c.pick.loss_cp
+                    );
+                    println!("bestmove {}", c.mv.to_uci());
+                }
+                None => println!("bestmove 0000"),
+            }
+        });
+        self.current = Some(GoState {
+            handle,
+            release: Arc::new(Release::new()),
+            ponder_budget_ms: None,
+            pondering: false,
+        });
     }
 
     /// Stop any running search and wait for its `bestmove` to be printed.
@@ -192,6 +277,7 @@ impl UCIEngine {
             "stop" => self.stop(),
             "ponderhit" => self.ponderhit(),
             "bench" => self.bench_cmd(&parts[1..]),
+            "difficulties" => self.difficulties_cmd(),
             "quit" => {
                 self.finish_search();
                 return false;
@@ -218,6 +304,16 @@ impl UCIEngine {
         true
     }
 
+    /// `difficulties`: one line, `difficulties <json>`, listing every level with its calibration
+    /// status. Front ends use it so the level table lives in one place only.
+    fn difficulties_cmd(&self) {
+        let mut value = serde_json::to_value(catalog(&self.calibration)).unwrap_or(serde_json::Value::Null);
+        if let Some(obj) = value.as_object_mut() {
+            obj.insert("calibration_file".to_string(), serde_json::json!(self.calibration_path));
+        }
+        println!("difficulties {}", value);
+    }
+
     fn uci(&self) {
         println!("id name RustChessEngine v6.0");
         println!("id author Enhanced Rust Team");
@@ -229,6 +325,10 @@ impl UCIEngine {
         println!("option name Ponder type check default false");
         println!("option name BrilliancyBias type spin default 15 min 0 max 50");
         println!("option name FullBudget type check default false");
+        println!("option name UCI_LimitStrength type check default false");
+        println!("option name UCI_Elo type spin default {} min {} max {}", MAX_ELO, MIN_ELO, MAX_ELO);
+        println!("option name Seed type spin default 0 min 0 max 9223372036854775807");
+        println!("option name CalibrationFile type string default <empty>");
         println!("uciok");
     }
 
@@ -239,6 +339,9 @@ impl UCIEngine {
     fn ucinewgame(&mut self) {
         self.search_engine.new_game();
         self.board = BoardState::default();
+        if self.seed != 0 {
+            self.reseed(); // a seeded game replays the same selection sequence
+        }
         if self.debug {
             println!("info string New game started");
         }
@@ -463,6 +566,16 @@ impl UCIEngine {
         }
         let hold = infinite || ponder;
 
+        // Reduced strength applies to ordinary searches only; `go infinite` / `go ponder` stay full
+        // strength (analysis). With the default settings `active_profile()` is `None` and the
+        // code below is the unmodified full-strength path.
+        if !hold {
+            if let Some(profile) = self.active_profile() {
+                self.go_limited(profile, depth, node_limit);
+                return;
+            }
+        }
+
         self.search_engine.set_node_limit(node_limit);
         let engine = Arc::clone(&self.search_engine);
         let release = Arc::new(Release::new());
@@ -597,6 +710,36 @@ impl UCIEngine {
             }
             "fullbudget" => {
                 self.search_engine.set_full_budget(value.eq_ignore_ascii_case("true"));
+            }
+            "uci_limitstrength" => {
+                self.limit_strength = value.eq_ignore_ascii_case("true");
+            }
+            "uci_elo" => {
+                if let Ok(elo) = value.parse::<u32>() {
+                    self.uci_elo = elo.clamp(MIN_ELO, MAX_ELO);
+                }
+            }
+            "seed" => {
+                if let Ok(seed) = value.parse::<u64>() {
+                    self.seed = seed;
+                    self.reseed();
+                }
+            }
+            "calibrationfile" => {
+                // The value is a path and may contain spaces.
+                let path = args[value_idx + 1..].join(" ");
+                if path.is_empty() || path == "<empty>" {
+                    self.calibration = CalibrationTable::default();
+                    self.calibration_path = None;
+                } else {
+                    match CalibrationTable::load(std::path::Path::new(&path)) {
+                        Ok(table) => {
+                            self.calibration = table;
+                            self.calibration_path = Some(path);
+                        }
+                        Err(e) => println!("info string {}", e),
+                    }
+                }
             }
             _ => {}
         }

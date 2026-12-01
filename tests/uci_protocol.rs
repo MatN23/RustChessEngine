@@ -147,3 +147,218 @@ fn checkmate_position_reports_null_move() {
     assert_eq!(line.trim(), "bestmove 0000");
     e.quit();
 }
+
+// ---- Elo difficulty options (UCI_LimitStrength / UCI_Elo / Seed / CalibrationFile) ----------
+
+use chess_engine::board::BoardState;
+use chess_engine::movegen::MoveGenerator;
+
+const KIWIPETE: &str = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 10";
+/// White's Qg4?? loses the queen to ...hxg4. Qxh5 wins a pawn.
+const HANGING_QUEEN: &str = "4k3/8/8/7p/8/8/8/3QK3 w - - 0 1";
+
+fn is_legal(fen: &str, uci: &str) -> bool {
+    let board = BoardState::from_fen(fen).unwrap();
+    MoveGenerator::generate_legal_moves(&board).iter().any(|m| m.to_uci() == uci)
+}
+
+/// Plays one reduced-strength move; returns (bestmove, info string lines seen before it).
+fn limited_move(e: &mut Engine, elo: u32, seed: u64, fen: &str) -> (String, Vec<String>) {
+    e.send("setoption name UCI_LimitStrength value true");
+    e.send(&format!("setoption name UCI_Elo value {elo}"));
+    e.send(&format!("setoption name Seed value {seed}"));
+    e.send("isready");
+    e.wait_for("readyok", Duration::from_secs(5));
+    e.send(&format!("position fen {fen}"));
+    e.send("go movetime 200");
+    let mut seen = Vec::new();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        let line = e.rx.recv_timeout(left).expect("timed out waiting for bestmove");
+        if let Some(mv) = line.strip_prefix("bestmove ") {
+            return (mv.split_whitespace().next().unwrap().to_string(), seen);
+        }
+        seen.push(line);
+    }
+}
+
+#[test]
+fn difficulty_options_are_advertised_and_default_to_full_strength() {
+    let mut e = Engine::start();
+    e.send("uci");
+    let mut lines = Vec::new();
+    loop {
+        let l = e.rx.recv_timeout(Duration::from_secs(5)).expect("uciok");
+        let done = l == "uciok";
+        lines.push(l);
+        if done {
+            break;
+        }
+    }
+    let has = |s: &str| lines.iter().any(|l| l == s);
+    assert!(has("option name UCI_LimitStrength type check default false"));
+    assert!(has("option name UCI_Elo type spin default 2500 min 100 max 2500"));
+    assert!(lines.iter().any(|l| l.starts_with("option name Seed type spin default 0")));
+    assert!(lines.iter().any(|l| l.starts_with("option name CalibrationFile type string")));
+    e.quit();
+}
+
+#[test]
+fn every_difficulty_level_plays_a_legal_move() {
+    let mut e = Engine::start();
+    for elo in (100..=2400).step_by(100) {
+        let (mv, info) = limited_move(&mut e, elo, 3, KIWIPETE);
+        assert!(is_legal(KIWIPETE, &mv), "Elo {elo}: illegal move {mv}");
+        assert!(info.iter().any(|l| l.starts_with("info string difficulty")), "Elo {elo}: not played as a reduced level");
+    }
+    e.quit();
+}
+
+#[test]
+fn full_strength_is_used_unless_limiting_is_on_and_below_maximum() {
+    let mut e = Engine::start();
+    // Elo set but limit off: ordinary search.
+    e.send("setoption name UCI_Elo value 400");
+    e.send("position startpos");
+    e.send("go depth 4");
+    let mut lines = Vec::new();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    loop {
+        let l = e.rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).unwrap();
+        if l.starts_with("bestmove") {
+            break;
+        }
+        lines.push(l);
+    }
+    assert!(!lines.iter().any(|l| l.contains("difficulty")), "limit is off: must be full strength");
+    // Limit on but Elo at the maximum: still the ordinary search.
+    e.send("setoption name UCI_LimitStrength value true");
+    e.send("setoption name UCI_Elo value 2500");
+    e.send("go depth 4");
+    let mut lines = Vec::new();
+    loop {
+        let l = e.rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).unwrap();
+        if l.starts_with("bestmove") {
+            break;
+        }
+        lines.push(l);
+    }
+    assert!(!lines.iter().any(|l| l.contains("difficulty")), "2500 is Maximum: must be full strength");
+    e.quit();
+}
+
+#[test]
+fn infinite_search_stays_full_strength_even_when_limited() {
+    let mut e = Engine::start();
+    e.send("setoption name UCI_LimitStrength value true");
+    e.send("setoption name UCI_Elo value 300");
+    e.send(&format!("position fen {KIWIPETE}"));
+    e.send("go infinite");
+    e.wait_for("info depth", Duration::from_secs(10));
+    thread::sleep(Duration::from_millis(300));
+    e.send("stop");
+    let mut lines = Vec::new();
+    let best = loop {
+        let l = e.rx.recv_timeout(Duration::from_secs(10)).expect("bestmove after stop");
+        if l.starts_with("bestmove") {
+            break l;
+        }
+        lines.push(l);
+    };
+    assert!(!lines.iter().any(|l| l.contains("difficulty")), "analysis must not be weakened");
+    assert!(is_legal(KIWIPETE, best.split_whitespace().nth(1).unwrap()));
+    e.quit();
+}
+
+#[test]
+fn same_seed_gives_the_same_moves_in_a_new_process() {
+    let play = |seed: u64| -> Vec<String> {
+        let mut e = Engine::start();
+        let moves: Vec<String> = [KIWIPETE, HANGING_QUEEN, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]
+            .iter()
+            .map(|fen| limited_move(&mut e, 500, seed, fen).0)
+            .collect();
+        e.quit();
+        moves
+    };
+    assert_eq!(play(11), play(11));
+}
+
+#[test]
+fn the_blunder_check_is_active_at_every_level_in_the_real_engine() {
+    let mut e = Engine::start();
+    for elo in [100, 300, 600, 1000, 1500, 2000, 2400] {
+        for seed in 1..=12 {
+            let (mv, _) = limited_move(&mut e, elo, seed, HANGING_QUEEN);
+            assert_ne!(mv, "d1g4", "Elo {elo}, seed {seed}: hung the queen");
+            assert!(is_legal(HANGING_QUEEN, &mv));
+        }
+    }
+    e.quit();
+}
+
+#[test]
+fn calibration_file_loads_and_a_bad_one_is_reported() {
+    let dir = std::env::temp_dir().join(format!("rce_uci_cal_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let good = dir.join("good cal.json"); // note the space: paths must survive
+    std::fs::write(
+        &good,
+        r#"{"version":1,"entries":[{"target_elo":800,"knob_elo":1500.0,"estimated_elo":null,"ci_low":null,"ci_high":null,"games":0,"status":"Provisional","reference":"test"}]}"#,
+    )
+    .unwrap();
+    let bad = dir.join("bad.json");
+    std::fs::write(&bad, "not json").unwrap();
+
+    let mut e = Engine::start();
+    e.send(&format!("setoption name CalibrationFile value {}", good.display()));
+    let (mv, info) = limited_move(&mut e, 800, 5, KIWIPETE);
+    assert!(is_legal(KIWIPETE, &mv));
+    assert!(info.iter().any(|l| l.contains("difficulty Beginner_800")), "{info:?}");
+
+    e.send(&format!("setoption name CalibrationFile value {}", bad.display()));
+    e.wait_for("info string invalid calibration file", Duration::from_secs(5));
+    e.quit();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn difficulties_command_lists_every_level_with_maximum_as_default() {
+    let mut e = Engine::start();
+    e.send("difficulties");
+    let line = e.wait_for("difficulties ", Duration::from_secs(5));
+    let v: serde_json::Value = serde_json::from_str(line.strip_prefix("difficulties ").unwrap()).unwrap();
+    assert_eq!(v["levels"].as_array().unwrap().len(), 25);
+    assert_eq!(v["default_index"], 24);
+    assert_eq!(v["levels"][24]["label"], "Maximum");
+    assert_eq!(v["levels"][24]["status"], "FullStrength");
+    assert_eq!(v["levels"][7]["label"], "Beginner 800");
+    assert_eq!(v["levels"][7]["status"], "Uncalibrated");
+    assert!(v["levels"][7]["estimated_elo"].is_null(), "nothing is measured without a calibration file");
+    assert!(v["calibration_file"].is_null());
+    e.quit();
+}
+
+#[test]
+fn difficulties_reports_saved_calibration_but_never_for_maximum() {
+    let dir = std::env::temp_dir().join(format!("rce_uci_cat_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("calibration.json");
+    let entry = |t: u32| format!(r#"{{"target_elo":{t},"knob_elo":900.0,"estimated_elo":870.0,"ci_low":800.0,"ci_high":940.0,"games":100,"status":"Calibrated","reference":"test"}}"#);
+    std::fs::write(&file, format!(r#"{{"version":1,"entries":[{},{}]}}"#, entry(800), entry(2500))).unwrap();
+
+    let mut e = Engine::start();
+    e.send(&format!("setoption name CalibrationFile value {}", file.display()));
+    e.send("difficulties");
+    let line = e.wait_for("difficulties ", Duration::from_secs(5));
+    let v: serde_json::Value = serde_json::from_str(line.strip_prefix("difficulties ").unwrap()).unwrap();
+    assert_eq!(v["levels"][7]["status"], "Calibrated");
+    assert_eq!(v["levels"][7]["estimated_elo"], 870.0);
+    assert_eq!(v["levels"][7]["games"], 100);
+    assert_eq!(v["levels"][24]["status"], "FullStrength");
+    assert!(v["levels"][24]["estimated_elo"].is_null());
+    assert!(v["calibration_file"].as_str().unwrap().ends_with("calibration.json"));
+    e.quit();
+    let _ = std::fs::remove_dir_all(&dir);
+}

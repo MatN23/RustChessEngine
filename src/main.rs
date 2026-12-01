@@ -1,6 +1,8 @@
 mod board;
 mod bitboard;
 mod brilliance;
+mod difficulty;
+mod move_picker;
 mod movegen;
 mod search;
 mod eval;
