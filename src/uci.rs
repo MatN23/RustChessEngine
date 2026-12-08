@@ -1,6 +1,7 @@
 use crate::board::BoardState;
 use crate::difficulty::{catalog, CalibrationTable, DifficultyProfile, MAX_ELO, MIN_ELO};
 use crate::move_picker::choose_move_detailed;
+use crate::ponder::Pondering;
 use crate::search::{SearchEngine, MATE_SCORE};
 use rand::rngs::StdRng;
 use rand::SeedableRng;
@@ -58,6 +59,12 @@ pub struct UCIEngine {
     calibration_path: Option<String>,
     /// Randomness for reduced-strength move selection only. Full-strength search never uses it.
     rng: Arc<Mutex<StdRng>>,
+    /// `Ponder`: after a normal full-strength search has answered, keep thinking about the
+    /// position that is on the board (opponent to move) with no time limit. Off by default.
+    own_ponder: bool,
+    /// The running background ponder, if any. It holds an engine clone only while it exists,
+    /// so `Arc::get_mut` on `search_engine` keeps working once `finish_search` has cleared it.
+    ponder_slot: Arc<Mutex<Option<Pondering>>>,
 }
 
 /// Fixed positions for the `bench` command (node-count signature of the search).
@@ -90,6 +97,8 @@ impl UCIEngine {
             calibration: CalibrationTable::default(),
             calibration_path: None,
             rng: Arc::new(Mutex::new(StdRng::from_entropy())),
+            own_ponder: false,
+            ponder_slot: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -159,9 +168,20 @@ impl UCIEngine {
     /// Stop any running search and wait for its `bestmove` to be printed.
     fn finish_search(&mut self) {
         if let Some(g) = self.current.take() {
-            self.search_engine.stop();
-            g.release.release();
+            // `search()` clears the stop flag when it starts, so a single `stop()` can be lost
+            // if it lands just before a freshly spawned search thread gets there. Keep
+            // signalling until the thread is really gone.
+            while !g.handle.is_finished() {
+                self.search_engine.stop();
+                g.release.release();
+                thread::sleep(Duration::from_millis(1));
+            }
             let _ = g.handle.join();
+        }
+        // The search thread has finished, so it can no longer start a ponder: stop the one it
+        // may have started. Its result is never printed.
+        if let Some(mut p) = self.ponder_slot.lock().unwrap().take() {
+            p.stop();
         }
     }
 
@@ -581,6 +601,9 @@ impl UCIEngine {
         let release = Arc::new(Release::new());
         let release_thread = Arc::clone(&release);
         let board = self.board.clone();
+        // Ponder on our own position after answering; never after `go infinite` / `go ponder`.
+        let own_ponder = self.own_ponder && !hold;
+        let ponder_slot = Arc::clone(&self.ponder_slot);
 
         let handle = thread::spawn(move || {
             let result = engine.search(board.clone(), depth, time_ms);
@@ -590,17 +613,15 @@ impl UCIEngine {
             }
             match result.best_move {
                 Some(best) => {
-                    // Offer the second PV move as the ponder move when it is legal.
-                    let mut line = format!("bestmove {}", best.to_uci());
-                    if result.pv.len() >= 2 && result.pv[0] == best {
+                    // No predicted opponent reply is offered: the engine does not guess it.
+                    println!("bestmove {}", best.to_uci());
+                    if own_ponder {
                         let mut after = board.clone();
                         after.make_move(&best);
-                        let legal = MoveGenerator::generate_legal_moves(&after);
-                        if legal.iter().any(|m| *m == result.pv[1]) {
-                            line.push_str(&format!(" ponder {}", result.pv[1].to_uci()));
-                        }
+                        let mut p = Pondering::new(Arc::clone(&engine));
+                        p.start(after);
+                        *ponder_slot.lock().unwrap() = Some(p);
                     }
-                    println!("{}", line);
                 }
                 None => println!("bestmove 0000"),
             }
@@ -692,6 +713,9 @@ impl UCIEngine {
                         println!("info string MultiPV set to {}", count);
                     }
                 }
+            }
+            "ponder" => {
+                self.own_ponder = value.eq_ignore_ascii_case("true");
             }
             "contempt" => {
                 if let Ok(contempt) = value.parse::<i32>() {

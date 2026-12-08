@@ -8,6 +8,7 @@ mod search;
 mod eval;
 mod zobrist;
 mod opening_book;
+mod ponder;
 mod uci;
 
 fn main() {

@@ -15,6 +15,7 @@ mod eval;
 mod lichess;
 mod movegen;
 mod opening_book;
+mod ponder;
 mod search;
 mod zobrist;
 
@@ -29,7 +30,7 @@ fn main() {
             eprintln!("error: {e}\n");
             eprintln!("Usage: lichess_bot [LICHESS_TOKEN]   (or set LICHESS_TOKEN)");
             eprintln!("Optional env: LICHESS_URL ENGINE_THREADS ENGINE_HASH MOVE_OVERHEAD");
-            eprintln!("              SEARCH_DEPTH PONDER(1/0) PONDER_MAX_MS MAX_GAMES");
+            eprintln!("              SEARCH_DEPTH PONDER(1/0) MAX_GAMES");
             std::process::exit(2);
         }
     };

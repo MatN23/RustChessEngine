@@ -10,6 +10,7 @@ pub mod eval;
 pub mod move_picker;
 pub mod movegen;
 pub mod opening_book;
+pub mod ponder;
 pub mod search;
 pub mod uci;
 pub mod zobrist;

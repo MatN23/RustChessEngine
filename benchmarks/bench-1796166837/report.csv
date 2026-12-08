@@ -1,0 +1,12 @@
+level,target_elo,reference_elo,games,wins,draws,losses,win_pct,score_pct,elo_diff,elo_diff_ci_low,elo_diff_ci_high,estimated_elo,estimated_elo_ci_low,estimated_elo_ci_high,bounded,confidence,calibration_status,verdict,avg_cpl,blunder_rate,mistake_rate,avg_move_ms,avg_depth,avg_nodes,terminations
+Intermediate 1400,1400,1400,100,73,4,23,73.0,75.0,191,121,279,1591,1521,1679,false,moderate,Uncalibrated,above target,54.0,2.69,15.43,35.1,4.9,28473,checkmate:96 fifty_move_rule:3 stalemate:1
+Intermediate 1500,1500,1500,100,66,2,32,66.0,67.0,123,55,201,1623,1555,1701,false,moderate,Uncalibrated,above target,49.8,2.22,14.31,33.5,4.9,27687,checkmate:98 fifty_move_rule:2
+Advanced 1600,1600,1600,100,55,5,40,55.0,57.5,53,-13,123,1653,1587,1723,false,moderate,Uncalibrated,target within the 95% interval,46.7,1.85,13.38,83.9,5.9,59468,checkmate:95 fifty_move_rule:2 insufficient_material:2 repetition:1
+Advanced 1700,1700,1700,100,69,1,30,69.0,69.5,143,74,225,1843,1774,1925,false,moderate,Uncalibrated,above target,41.9,1.54,11.84,112.0,5.9,59241,checkmate:99 insufficient_material:1
+Advanced 1800,1800,1800,100,59,3,38,59.0,60.5,74,7,147,1874,1807,1947,false,moderate,Uncalibrated,above target,40.7,1.26,11.00,157.1,6.8,111942,checkmate:97 fifty_move_rule:2 repetition:1
+Advanced 1900,1900,1900,100,62,2,36,62.0,63.0,92,25,167,1992,1925,2067,false,moderate,Uncalibrated,above target,37.0,1.08,10.20,134.2,6.9,103953,checkmate:98 insufficient_material:1 repetition:1
+Advanced 2000,2000,2000,100,61,3,36,61.0,62.5,89,22,163,2089,2022,2163,false,moderate,Uncalibrated,above target,33.3,0.69,8.90,236.1,7.8,210129,checkmate:97 fifty_move_rule:1 insufficient_material:1 stalemate:1
+Expert 2100,2100,2100,100,58,7,35,58.0,61.5,81,16,153,2181,2116,2253,false,moderate,Uncalibrated,above target,31.3,0.67,8.29,217.6,7.8,191390,checkmate:93 fifty_move_rule:2 insufficient_material:1 repetition:2 stalemate:2
+Expert 2200,2200,2200,100,73,7,20,73.0,76.5,205,136,293,2405,2336,2493,false,moderate,Uncalibrated,above target,28.6,0.65,7.49,480.6,8.7,357948,checkmate:93 insufficient_material:3 max_plies:1 repetition:3
+Expert 2300,2300,2300,100,76,6,18,76.0,79.0,230,159,324,2530,2459,2624,false,moderate,Uncalibrated,above target,27.0,0.29,6.82,987.1,10.2,885894,checkmate:94 fifty_move_rule:2 insufficient_material:2 max_plies:1 repetition:1
+Expert 2400,2400,2400,100,66,8,26,66.0,70.0,147,81,225,2547,2481,2625,false,moderate,Uncalibrated,above target,26.7,0.36,7.02,1619.4,11.0,1205481,checkmate:92 fifty_move_rule:2 insufficient_material:1 max_plies:2 repetition:1 stalemate:2

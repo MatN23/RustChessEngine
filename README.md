@@ -35,7 +35,7 @@ thread, so `isready` and `stop` are answered while thinking. Extra commands: `pe
 | Threads         | cores (max 4) | Lazy-SMP threads                                                  |
 | MultiPV         | 1       | number of principal variations (1-5)                                     |
 | Contempt        | 20      | draw avoidance in centipawns                                             |
-| Ponder          | false   | accept `go ponder`                                                       |
+| Ponder          | false   | after a full-strength move, keep searching the position on the board (see below) |
 | FullBudget      | false   | keep the result of an interrupted iteration, use nearly all of the time  |
 | BrilliancyBias  | 15      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
 | ClearHash       | -       | clear the transposition table                                            |
@@ -76,3 +76,13 @@ Level 1-8 mirrors the fishnet configuration used by Lichess AI (skill, depth and
 plays against another UCI binary (`sf_match 0 <ms> <games> /path/to/other_engine`), which is the way to
 A/B two builds. Sixteen games cannot resolve small differences; use hundreds of games before trusting a
 change, and never quote a rating from a handful of games.
+
+## Pondering
+
+The engine does not guess the opponent's reply and never prints a `ponder <move>` after `bestmove`.
+With `setoption name Ponder value true`, once a full-strength search has answered, the engine keeps
+searching the position that is actually on the board (opponent to move) with **no time limit**, silently.
+Any next command (`position`, `go`, `stop`, ...) ends that search; the next real search then starts from a
+transposition table that already holds the deeper results for every reply. Reduced-strength levels and
+`go infinite` / `go ponder` do not start one. The Lichess bot (`PONDER=1`, the default) does the same;
+`PONDER_MAX_MS` no longer exists.

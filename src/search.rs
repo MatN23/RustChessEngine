@@ -268,6 +268,28 @@ impl SearchEngine {
         max_depth: u8,
         time_ms: Option<u64>,
     ) -> SearchResult {
+        self.search_inner(board, max_depth, time_ms, false)
+    }
+
+    /// Same search, but prints nothing (no `info` lines, no book/brilliancy notes). Used for
+    /// background pondering: its output would otherwise show up in front of the next
+    /// `bestmove` and be mistaken for part of that search.
+    pub fn search_quiet(
+        &self,
+        board: BoardState,
+        max_depth: u8,
+        time_ms: Option<u64>,
+    ) -> SearchResult {
+        self.search_inner(board, max_depth, time_ms, true)
+    }
+
+    fn search_inner(
+        &self,
+        board: BoardState,
+        max_depth: u8,
+        time_ms: Option<u64>,
+        quiet: bool,
+    ) -> SearchResult {
         let _search_guard = self.search_lock.lock();
 
         self.nodes.store(0, Ordering::Relaxed);
@@ -299,7 +321,9 @@ impl SearchEngine {
                 let moves = MoveGenerator::generate_legal_moves(&board);
                 for mv in moves {
                     if mv.to_uci() == book_move_uci {
-                        println!("info string Opening book hit");
+                        if !quiet {
+                            println!("info string Opening book hit");
+                        }
                         return SearchResult {
                             best_move: Some(mv),
                             score: 0,
@@ -431,15 +455,17 @@ impl SearchEngine {
 
             if score.abs() > MATE_SCORE - 100 {
                 let mate_in = (MATE_SCORE - score.abs() + 1) / 2;
-                println!(
-                    "info depth {} score mate {} nodes {} nps {} time {} pv {}",
-                    depth,
-                    if score > 0 { mate_in } else { -mate_in },
-                    nodes,
-                    nps,
-                    elapsed_ms,
-                    pv_str.trim()
-                );
+                if !quiet {
+                    println!(
+                        "info depth {} score mate {} nodes {} nps {} time {} pv {}",
+                        depth,
+                        if score > 0 { mate_in } else { -mate_in },
+                        nodes,
+                        nps,
+                        elapsed_ms,
+                        pv_str.trim()
+                    );
+                }
                 // Stop early only for a mate WE deliver that is proven: the PV must replay
                 // legally to checkmate in exactly the claimed number of plies, and the
                 // iteration must have searched at least that deep (so a shorter mate
@@ -450,7 +476,7 @@ impl SearchEngine {
                         break;
                     }
                 }
-            } else {
+            } else if !quiet {
                 println!(
                     "info depth {} score cp {} nodes {} nps {} time {} pv {}",
                     depth, score, nodes, nps, elapsed_ms, pv_str.trim()
@@ -473,7 +499,7 @@ impl SearchEngine {
         // Halt any helper still running and report.
         self.helper_stop.store(true, Ordering::Relaxed);
 
-        if let Some(mv) = best_move {
+        if let Some(mv) = best_move.filter(|_| !quiet) {
             if crate::brilliance::is_brilliant(&board, &mv, best_score, completed_depth) {
                 println!(
                     "info string brilliant move {} (gives up {} cp, search score {} cp at depth {})",

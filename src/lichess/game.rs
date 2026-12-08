@@ -11,6 +11,7 @@ use super::client::{ApiError, LichessClient, NdjsonStream, StreamItem};
 use super::{timing, Config, START_FEN};
 use crate::board::{BoardState, Color};
 use crate::movegen::MoveGenerator;
+pub use crate::ponder::Pondering;
 use crate::search::SearchEngine;
 
 /// Search recursion + per-ply `BoardState`/`MoveList` frames are large; Rust's
@@ -18,11 +19,9 @@ use crate::search::SearchEngine;
 /// only committed when touched, so this costs nothing in practice.
 pub const THREAD_STACK: usize = 64 * 1024 * 1024;
 
-/// Test-only: parks the ponder thread between its last "am I still wanted?"
-/// check and the call into `engine.search()` (which resets the stop flag), so a
-/// test can deterministically hit the lost-stop window.
+/// Test-only hook, see `crate::ponder::PRE_SEARCH_DELAY_MS`.
 #[cfg(test)]
-pub static PONDER_PRE_SEARCH_DELAY_MS: AtomicU64 = AtomicU64::new(0);
+pub use crate::ponder::PRE_SEARCH_DELAY_MS as PONDER_PRE_SEARCH_DELAY_MS;
 
 const MAX_STREAM_FAILURES: u32 = 6;
 
@@ -39,111 +38,6 @@ pub struct GameContext {
 pub enum GameOutcome {
     Finished,
     Abandoned(String),
-}
-
-// ---------------------------------------------------------------------------
-// Pondering
-// ---------------------------------------------------------------------------
-
-/// Background search on the opponent's time.
-///
-/// Step 1: a quick depth-6 search predicts the opponent's reply.
-/// Step 2: search our answer to that reply to warm the shared transposition
-/// table. `SearchEngine::search` takes a lock and *resets* its stop flag on
-/// entry, so a plain `engine.stop()` can be lost if it lands just before the
-/// ponder thread enters `search()` (the old Python bot could block ~20 s that
-/// way). `stop()` therefore invalidates the generation first and then keeps
-/// signalling until the thread has actually exited.
-pub struct Pondering {
-    engine: Arc<SearchEngine>,
-    max_ms: u64,
-    generation: Arc<AtomicU64>,
-    handle: Option<JoinHandle<()>>,
-}
-
-impl Pondering {
-    pub fn new(engine: Arc<SearchEngine>, max_ms: u64) -> Self {
-        Pondering {
-            engine,
-            max_ms,
-            generation: Arc::new(AtomicU64::new(0)),
-            handle: None,
-        }
-    }
-
-    /// `board` is the position after *our* move (opponent to move).
-    pub fn start(&mut self, board: BoardState) {
-        self.stop();
-        let my_gen = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
-        let gen = Arc::clone(&self.generation);
-        let engine = Arc::clone(&self.engine);
-        let max_ms = self.max_ms;
-        match thread::Builder::new()
-            .name("ponder".into())
-            .stack_size(THREAD_STACK)
-            .spawn(move || ponder_worker(engine, gen, my_gen, board, max_ms))
-        {
-            Ok(h) => self.handle = Some(h),
-            Err(e) => eprintln!("warning: could not start pondering thread: {e}"),
-        }
-    }
-
-    /// Blocks until no ponder search is running. After this returns it is safe
-    /// to call `engine.search()` and it will not wait on a ponder search.
-    pub fn stop(&mut self) {
-        if let Some(h) = self.handle.take() {
-            self.generation.fetch_add(1, Ordering::SeqCst);
-            while !h.is_finished() {
-                self.engine.stop();
-                thread::sleep(Duration::from_millis(1));
-            }
-            let _ = h.join();
-        }
-    }
-
-    pub fn is_active(&self) -> bool {
-        self.handle.as_ref().map_or(false, |h| !h.is_finished())
-    }
-}
-
-impl Drop for Pondering {
-    fn drop(&mut self) {
-        self.stop();
-    }
-}
-
-fn ponder_worker(
-    engine: Arc<SearchEngine>,
-    gen: Arc<AtomicU64>,
-    my_gen: u64,
-    after_our_move: BoardState,
-    max_ms: u64,
-) {
-    let current = || gen.load(Ordering::SeqCst) == my_gen;
-    if !current() {
-        return;
-    }
-
-    // Step 1: predict the opponent's reply.
-    let predicted = engine.search(after_our_move.clone(), 6, None);
-    if !current() {
-        return;
-    }
-    let Some(opp_move) = predicted.best_move else {
-        return;
-    };
-
-    // Step 2: search our reply to the predicted move.
-    let mut next = after_our_move;
-    next.make_move(&opp_move);
-    if !current() || MoveGenerator::generate_legal_moves(&next).is_empty() {
-        return;
-    }
-    #[cfg(test)]
-    thread::sleep(Duration::from_millis(
-        PONDER_PRE_SEARCH_DELAY_MS.load(Ordering::SeqCst),
-    ));
-    engine.search(next, 64, Some(max_ms));
 }
 
 // ---------------------------------------------------------------------------
@@ -242,7 +136,7 @@ impl<'a> GameSession<'a> {
             started: false,
             last_acted_ply: None,
             events_seen: 0,
-            ponder: Pondering::new(Arc::clone(&ctx.engine), ctx.cfg.ponder_max_ms),
+            ponder: Pondering::new(Arc::clone(&ctx.engine)),
         }
     }
 

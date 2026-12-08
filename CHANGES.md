@@ -1,3 +1,17 @@
+# Pondering on the engine's own position
+
+- Removed the opponent-move guess: the Lichess bot's depth-6 prediction and the `ponder <move>` that
+  `bestmove` used to carry.
+- While the opponent is thinking, the engine searches the real position with no time limit
+  (`src/ponder.rs`, shared by the UCI engine and the Lichess bot; `search_quiet` prints nothing).
+  UCI: `setoption name Ponder value true` (default off). Lichess: `PONDER=1`; `PONDER_MAX_MS` removed.
+- `finish_search` keeps signalling until the search thread has really stopped (a stop could be lost if it
+  landed before `search()` reset its flag).
+- Unchanged: deterministic `bench 9` signature (1368563 nodes before and after), perft, reduced levels.
+- Head-to-head vs the previous version (GUI-style play, 100 ms/move, the human "thinks" 1 s, 16 games from 8
+  middlegame positions, both colours, 100-ply cut-off = draw): W9 D7 L0, 78.1% (+221 Elo, 95% CI +115..+387).
+  Control with the same persistent table but no pondering, 8 games: W2 D5 L1, 56.2% (CI -104..+210).
+
 # Strength regression fix
 
 ## Root cause

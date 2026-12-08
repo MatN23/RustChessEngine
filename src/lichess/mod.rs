@@ -30,8 +30,6 @@ pub struct Config {
     pub full_budget: bool,
     pub search_depth: u8,
     pub ponder: bool,
-    /// Upper bound for a single pondering search.
-    pub ponder_max_ms: u64,
     /// Games played at once. The engine has one search lock and one TT, so
     /// values above 1 make games steal each other's clock time.
     pub max_games: usize,
@@ -80,7 +78,6 @@ impl Config {
             ),
             search_depth: env_parse("SEARCH_DEPTH", 32)?,
             ponder: env_parse::<u8>("PONDER", 1)? != 0,
-            ponder_max_ms: env_parse("PONDER_MAX_MS", 20_000)?,
             max_games: env_parse("MAX_GAMES", 1)?,
             auto_challenge: matches!(
                 std::env::var("AUTO_CHALLENGE").as_deref().map(str::trim),

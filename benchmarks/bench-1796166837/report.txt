@@ -1,0 +1,22 @@
+Reference: Stockfish 19
+Stockfish UCI_Elo range: 1320-3190
+Candidate: in-process engine | 100 games/level | movetime 500 ms | seed 1 | judge depth 10
+
+Level           Target   Ref     W-D-L  Score    dElo  Est. Elo (95% CI)   Confidence            CPL  Blund  Verdict
+Intermediate 1400   1400  1400   73-4-23  75.0%    +191  1591 [1521, 1679]   moderate               54   2.7%  above target
+Intermediate 1500   1500  1500   66-2-32  67.0%    +123  1623 [1555, 1701]   moderate               50   2.2%  above target
+Advanced 1600     1600  1600   55-5-40  57.5%     +53  1653 [1587, 1723]   moderate               47   1.9%  target within the 95% interval
+Advanced 1700     1700  1700   69-1-30  69.5%    +143  1843 [1774, 1925]   moderate               42   1.5%  above target
+Advanced 1800     1800  1800   59-3-38  60.5%     +74  1874 [1807, 1947]   moderate               41   1.3%  above target
+Advanced 1900     1900  1900   62-2-36  63.0%     +92  1992 [1925, 2067]   moderate               37   1.1%  above target
+Advanced 2000     2000  2000   61-3-36  62.5%     +89  2089 [2022, 2163]   moderate               33   0.7%  above target
+Expert 2100       2100  2100   58-7-35  61.5%     +81  2181 [2116, 2253]   moderate               31   0.7%  above target
+Expert 2200       2200  2200   73-7-20  76.5%    +205  2405 [2336, 2493]   moderate               29   0.6%  above target
+Expert 2300       2300  2300   76-6-18  79.0%    +230  2530 [2459, 2624]   moderate               27   0.3%  above target
+Expert 2400       2400  2400   66-8-26  70.0%    +147  2547 [2481, 2625]   moderate               27   0.4%  above target
+
+Notes:
+- Estimated Elo = Stockfish's UCI_Elo plus the measured difference. It is on Stockfish's UCI_Elo scale at this
+  time control, not a chess.com or Lichess rating, and is only as precise as the interval shows.
+- Low-confidence rows are provisional. '~' marks a 0% or 100% score: the figure is a bound, not a measurement.
+- Reduced levels are limited by node budget and depth, not by the clock; both sides were given 500 ms per move where a clock applies (full strength, Stockfish).

@@ -176,7 +176,7 @@ fn client_refuses_malformed_ids_and_moves() {
 
 #[test]
 fn config_parsing() {
-    for v in ["LICHESS_TOKEN", "LICHESS_URL", "ENGINE_THREADS", "ENGINE_HASH", "MOVE_OVERHEAD", "SEARCH_DEPTH", "PONDER", "PONDER_MAX_MS", "MAX_GAMES"] {
+    for v in ["LICHESS_TOKEN", "LICHESS_URL", "ENGINE_THREADS", "ENGINE_HASH", "MOVE_OVERHEAD", "SEARCH_DEPTH", "PONDER", "MAX_GAMES"] {
         std::env::remove_var(v);
     }
     assert!(Config::from_env(&[]).is_err(), "no token");
@@ -230,15 +230,15 @@ fn small_engine() -> Arc<SearchEngine> {
 fn pondering_stop_is_prompt_and_never_blocks_the_next_search() {
     let _g = HEAVY.lock().unwrap_or_else(|e| e.into_inner());
     let engine = small_engine();
-    // 60 s ponder budget: if a stop is ever lost, the follow-up search below
-    // would sit behind it for a minute and this test would fail loudly.
-    let mut ponder = Pondering::new(Arc::clone(&engine), 60_000);
+    // A ponder search has no time limit: if a stop is ever lost, the follow-up search
+    // below would sit behind it forever and this test would fail loudly.
+    let mut ponder = Pondering::new(Arc::clone(&engine));
 
     let mut after_e4 = BoardState::default();
     after_e4.make_move_uci("e2e4").unwrap();
 
-    // Delays chosen to land inside the predict step, at the predict->main
-    // transition, and inside the long search.
+    // Delays chosen to land before the search starts, at its first iterations, and
+    // deep inside the long search.
     let delays_ms = [0u64, 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 150, 250, 400];
     for (i, d) in delays_ms.iter().enumerate() {
         ponder.start(after_e4.clone());
@@ -262,11 +262,11 @@ fn pondering_stop_survives_the_stop_flag_reset_race() {
     // Deterministic version of the race: the ponder thread is parked *after* its last
     // generation check and *before* engine.search(), which clears the stop flag on
     // entry. A single engine.stop() + join (the naive approach) is lost here and join()
-    // would wait for the whole 60 s ponder budget.
+    // would wait forever (a ponder search has no time limit).
     use super::game::PONDER_PRE_SEARCH_DELAY_MS;
     let _g = HEAVY.lock().unwrap_or_else(|e| e.into_inner());
     let engine = small_engine();
-    let mut ponder = Pondering::new(Arc::clone(&engine), 60_000);
+    let mut ponder = Pondering::new(Arc::clone(&engine));
     let mut after_e4 = BoardState::default();
     after_e4.make_move_uci("e2e4").unwrap();
 
@@ -291,7 +291,7 @@ fn pondering_drop_stops_the_thread() {
     let _g = HEAVY.lock().unwrap_or_else(|e| e.into_inner());
     let engine = small_engine();
     {
-        let mut p = Pondering::new(Arc::clone(&engine), 60_000);
+        let mut p = Pondering::new(Arc::clone(&engine));
         p.start(BoardState::default());
         thread::sleep(Duration::from_millis(50));
     } // dropped here
@@ -329,7 +329,6 @@ fn test_config(url: &str) -> Config {
         full_budget: false,
         search_depth: 32,
         ponder: true,
-        ponder_max_ms: 5_000,
         max_games: 1,
         auto_challenge: false,
         challenge_bots: vec![],
@@ -610,7 +609,6 @@ fn e2e_real_binary_process() {
         .env("ENGINE_THREADS", "1")
         .env("ENGINE_HASH", "16")
         .env("MOVE_OVERHEAD", "50")
-        .env("PONDER_MAX_MS", "3000")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
