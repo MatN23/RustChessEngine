@@ -94,6 +94,8 @@ pub struct SearchEngine {
     node_limit: AtomicU64,
     // Root tie-break (cp) toward sound sacrifices; 0 disables. See brilliance.rs.
     brilliancy_bias: AtomicI32,
+    // Highest search score (cp) at which a sacrifice still gets that tie-break.
+    brilliancy_max_score: AtomicI32,
     
     // Per-thread data
     thread_data: Arc<Vec<Mutex<ThreadData>>>,
@@ -256,7 +258,8 @@ impl SearchEngine {
             multi_pv: 1,
             contempt: 20,
             node_limit: AtomicU64::new(0),
-            brilliancy_bias: AtomicI32::new(15),
+            brilliancy_bias: AtomicI32::new(crate::brilliance::DEFAULT_BIAS),
+            brilliancy_max_score: AtomicI32::new(crate::brilliance::DEFAULT_BRILLIANT_MAX_SCORE),
             thread_data: Arc::new(thread_data),
             search_lock: Mutex::new(()),
         }
@@ -500,7 +503,13 @@ impl SearchEngine {
         self.helper_stop.store(true, Ordering::Relaxed);
 
         if let Some(mv) = best_move.filter(|_| !quiet) {
-            if crate::brilliance::is_brilliant(&board, &mv, best_score, completed_depth) {
+            if crate::brilliance::is_brilliant(
+                &board,
+                &mv,
+                best_score,
+                completed_depth,
+                self.brilliancy_max_score.load(Ordering::Relaxed),
+            ) {
                 println!(
                     "info string brilliant move {} (gives up {} cp, search score {} cp at depth {})",
                     mv.to_uci(),
@@ -685,6 +694,7 @@ impl SearchEngine {
         // Brilliancy tie-break: sacrifices get a small bonus, and later root moves are searched
         // with a window lowered by that bonus so moves within `bias` of the best get exact scores.
         let bias = self.brilliancy_bias.load(Ordering::Relaxed);
+        let bril_max = self.brilliancy_max_score.load(Ordering::Relaxed);
         let sacrifices: SmallVec<[i32; 64]> = if bias > 0 {
             moves.iter().map(|m| crate::brilliance::sacrifice_cp(board, m)).collect()
         } else {
@@ -702,12 +712,15 @@ impl SearchEngine {
             thread_data.prev_idx[1] = root_mover * 64 + mv.to as usize;
             new_board.make_move(&mv);
 
-            // Lower the window only where a brilliancy could actually be selected (ordinary scores).
+            // Lower the window only where a brilliancy could actually be selected (ordinary scores)
+            // and only for a move that can earn the bonus: a move that is not a sacrifice can only
+            // be chosen by beating the best score outright, which the normal window already finds.
             // Near mate scores this would defeat mate-distance pruning and blow up the tree.
             let bias_here = if bias > 0
                 && move_count > 0
+                && sacrifices[move_count] >= crate::brilliance::MIN_SACRIFICE_CP
                 && alpha > crate::brilliance::BRILLIANT_MIN_SCORE - bias
-                && alpha < crate::brilliance::BRILLIANT_MAX_SCORE + bias
+                && alpha < bril_max + bias
             {
                 bias
             } else {
@@ -739,7 +752,7 @@ impl SearchEngine {
             // Fail-low scores are only upper bounds: such a move can never become the best move.
             if move_count == 1 || score > a_eff {
                 let bonus = if bias > 0 {
-                    crate::brilliance::root_bonus(sacrifices[idx], score, bias)
+                    crate::brilliance::root_bonus(sacrifices[idx], score, bias, bril_max)
                 } else {
                     0
                 };
@@ -1741,6 +1754,13 @@ fn order_captures_internal(&self, board: &BoardState, captures: &mut MoveList) {
 
     pub fn threads(&self) -> usize {
         self.threads
+    }
+
+    pub fn set_brilliancy_max_score(&self, cp: i32) {
+        self.brilliancy_max_score.store(
+            cp.clamp(0, crate::brilliance::MAX_BRILLIANT_MAX_SCORE),
+            Ordering::Relaxed,
+        );
     }
 
     pub fn set_brilliancy_bias(&self, cp: i32) {

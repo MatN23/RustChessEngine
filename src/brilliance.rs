@@ -16,9 +16,14 @@ use crate::movegen::Move;
 /// Smallest material loss (centipawns) that counts as a sacrifice.
 pub const MIN_SACRIFICE_CP: i32 = 200;
 /// Scores outside this window are never called brilliant: below it the move is just losing,
-/// above it the side was winning anyway.
+/// above it the side was winning anyway. The upper bound is a runtime option (`BrilliancyMaxScore`):
+/// a sacrifice in a position that is already clearly won is rarely rated a brilliancy, so by default
+/// the bonus is only spent where it can count.
 pub const BRILLIANT_MIN_SCORE: i32 = -60;
-pub const BRILLIANT_MAX_SCORE: i32 = 600;
+pub const DEFAULT_BRILLIANT_MAX_SCORE: i32 = 300;
+pub const MAX_BRILLIANT_MAX_SCORE: i32 = 600;
+/// Default root tie-break (centipawns) toward sound sacrifices.
+pub const DEFAULT_BIAS: i32 = 30;
 /// Minimum completed depth before a result is trusted enough to be labelled brilliant.
 pub const MIN_DEPTH: u8 = 8;
 
@@ -43,19 +48,19 @@ pub fn sacrifice_cp(board: &BoardState, mv: &Move) -> i32 {
 }
 
 /// True if `mv`, chosen with search score `score` at completed depth `depth`, is a brilliancy.
-pub fn is_brilliant(board: &BoardState, mv: &Move, score: i32, depth: u8) -> bool {
+pub fn is_brilliant(board: &BoardState, mv: &Move, score: i32, depth: u8, max_score: i32) -> bool {
     depth >= MIN_DEPTH
-        && (BRILLIANT_MIN_SCORE..=BRILLIANT_MAX_SCORE).contains(&score)
+        && (BRILLIANT_MIN_SCORE..=max_score).contains(&score)
         && sacrifice_cp(board, mv) >= MIN_SACRIFICE_CP
 }
 
 /// Root tie-break bonus (centipawns) for `mv`: `bias` if it is a sacrifice whose score is in the
 /// brilliant window, else 0. Never larger than `bias`, so it only reorders moves the search
 /// already rates within `bias` centipawns of each other.
-pub fn root_bonus(sacrifice: i32, score: i32, bias: i32) -> i32 {
+pub fn root_bonus(sacrifice: i32, score: i32, bias: i32, max_score: i32) -> i32 {
     if bias > 0
         && sacrifice >= MIN_SACRIFICE_CP
-        && (BRILLIANT_MIN_SCORE..=BRILLIANT_MAX_SCORE).contains(&score)
+        && (BRILLIANT_MIN_SCORE..=max_score).contains(&score)
     {
         bias
     } else {
@@ -101,20 +106,25 @@ mod tests {
 
     #[test]
     fn bonus_is_bounded_and_window_limited() {
-        assert_eq!(root_bonus(300, 0, 15), 15);
-        assert_eq!(root_bonus(300, 0, 0), 0);
-        assert_eq!(root_bonus(100, 0, 15), 0); // not a real sacrifice
-        assert_eq!(root_bonus(300, -400, 15), 0); // losing: never rewarded
-        assert_eq!(root_bonus(300, 900, 15), 0); // already winning: no reason to sacrifice
+        let max = DEFAULT_BRILLIANT_MAX_SCORE;
+        assert_eq!(root_bonus(300, 0, 15, max), 15);
+        assert_eq!(root_bonus(300, 0, 0, max), 0);
+        assert_eq!(root_bonus(100, 0, 15, max), 0); // not a real sacrifice
+        assert_eq!(root_bonus(300, -400, 15, max), 0); // losing: never rewarded
+        assert_eq!(root_bonus(300, 900, 15, max), 0); // already winning: no reason to sacrifice
+        assert_eq!(root_bonus(300, 400, 15, max), 0); // clearly better already: outside the default window
+        assert_eq!(root_bonus(300, 400, 15, 600), 15); // ... but inside it when the window is widened
     }
 
     #[test]
     fn brilliant_requires_depth_and_sound_score() {
         let b = BoardState::from_fen("1b2k3/p7/8/8/8/8/8/R3K3 w - - 0 1").unwrap();
         let mv = find(&b, "a1a7");
-        assert!(is_brilliant(&b, &mv, 20, 10));
-        assert!(!is_brilliant(&b, &mv, 20, 4));
-        assert!(!is_brilliant(&b, &mv, -300, 12));
-        assert!(!is_brilliant(&b, &mv, 800, 12));
+        let max = DEFAULT_BRILLIANT_MAX_SCORE;
+        assert!(is_brilliant(&b, &mv, 20, 10, max));
+        assert!(!is_brilliant(&b, &mv, 20, 4, max));
+        assert!(!is_brilliant(&b, &mv, -300, 12, max));
+        assert!(!is_brilliant(&b, &mv, 800, 12, max));
+        assert!(!is_brilliant(&b, &mv, 400, 12, max));
     }
 }

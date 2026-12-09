@@ -343,7 +343,8 @@ impl UCIEngine {
         println!("option name MultiPV type spin default 1 min 1 max 5");
         println!("option name Contempt type spin default 20 min -100 max 100");
         println!("option name Ponder type check default false");
-        println!("option name BrilliancyBias type spin default 15 min 0 max 50");
+        println!("option name BrilliancyBias type spin default 30 min 0 max 50");
+        println!("option name BrilliancyMaxScore type spin default 300 min 0 max 600");
         println!("option name FullBudget type check default false");
         println!("option name UCI_LimitStrength type check default false");
         println!("option name UCI_Elo type spin default {} min {} max {}", MAX_ELO, MIN_ELO, MAX_ELO);
@@ -730,6 +731,11 @@ impl UCIEngine {
             "brilliancybias" => {
                 if let Ok(cp) = value.parse::<i32>() {
                     self.search_engine.set_brilliancy_bias(cp);
+                }
+            }
+            "brilliancymaxscore" => {
+                if let Ok(cp) = value.parse::<i32>() {
+                    self.search_engine.set_brilliancy_max_score(cp);
                 }
             }
             "fullbudget" => {

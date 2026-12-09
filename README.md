@@ -37,7 +37,8 @@ thread, so `isready` and `stop` are answered while thinking. Extra commands: `pe
 | Contempt        | 20      | draw avoidance in centipawns                                             |
 | Ponder          | false   | after a full-strength move, keep searching the position on the board (see below) |
 | FullBudget      | false   | keep the result of an interrupted iteration, use nearly all of the time  |
-| BrilliancyBias  | 15      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
+| BrilliancyBias  | 30      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
+| BrilliancyMaxScore | 300  | highest search score (cp, 0-600) at which a sacrifice still gets that bonus |
 | ClearHash       | -       | clear the transposition table                                            |
 
 ## Brilliant moves
@@ -46,7 +47,7 @@ thread, so `isready` and `stop` are answered while thinking. Extra commands: `pe
 
 * A **brilliancy** is a move that gives up at least a minor piece's worth of material on its destination
   square (static exchange evaluation, captures and quiet moves alike), that search nevertheless scores
-  between -60 and +600 cp at depth 8 or more. The engine prints
+  between -60 and `BrilliancyMaxScore` (+300) cp at depth 8 or more. The engine prints
   `info string brilliant move <move> (gives up N cp, search score S cp at depth D)`.
 * **BrilliancyBias** lets such a sacrifice win a tie: root moves are searched with the window lowered by
   the bias, and a qualifying sacrifice gets at most `bias` centipawns of credit. It can only reorder moves

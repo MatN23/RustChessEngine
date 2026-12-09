@@ -1,3 +1,34 @@
+# Brilliancy: window and default bias
+
+- `BrilliancyBias` default 15 -> 30; new option `BrilliancyMaxScore` (default 300, was a fixed 600): the
+  sacrifice bonus and the `info string brilliant move` note now apply only up to a +3 pawn advantage, because
+  a sacrifice in an already clearly won position is rarely rated a brilliancy. `BrilliancyBias 15` +
+  `BrilliancyMaxScore 600` restores the old behaviour.
+- Not shown to increase sound brilliancies: on 311 engine-self-play positions the engine flagged 2-5
+  sacrifices per setting (old default 3, new default 2), none of them sound by a Stockfish judge, and the one
+  clearly sound sacrifice in the pool (Bxh7+) was already played without any bonus.
+
+# Root search: the brilliancy window is only widened for sacrifices
+
+- The root widened its alpha window by `BrilliancyBias` for *every* non-first root move, although only a
+  sacrifice can earn the bonus. It now widens it only for moves whose static exchange marks them as sacrifices.
+  A non-sacrifice can only be chosen by beating the best score outright, which the normal window already finds.
+- Effect on `bench 9` (nodes to reach depth 9 on the bench positions): bias 0 = 1,014,480; the old code at bias
+  15 = 1,368,563 and at bias 30 = 1,977,691; the new code at bias 15 = 1,031,623 and at bias 30 = 1,061,166.
+  The previous release's `bench 9` signature of 1,368,563 is therefore gone; the new default gives 1,061,166.
+- Moves are not bit-identical to before (29 of 120 pool positions chose a different move at fixed depth 8):
+  the changed windows change what lands in the table. Stockfish-judged quality on 311 positions at 200 ms was the
+  same (mean centipawn loss 29.8 vs 30.1).
+
+# Benchmarks of the final build (pondering + brilliancy changes), 1 core, 100 ms/move
+
+- Head-to-head vs the previous version (GUI-style play, the human "thinks" 1 s, 16 games from 8 middlegame
+  positions, both colours, 100-ply cut-off = draw): W12 D4 L0, 87.5% (+338 Elo, 95% CI +209..+686).
+- Against Stockfish 16 `UCI_Elo` 2300, 100 games with `elo_bench` (no pondering, 100 ms/move both sides, 5 chunks
+  of 20 games with different opening seeds): W49 D12 L39, 55.0%, +35 Elo (95% CI -29..+101), i.e. about 2335 on
+  Stockfish's UCI_Elo scale at this time control (interval about 2271..2401). Engine as White 57.0%, as Black 53.0%.
+  No illegal moves, crashes or timeouts. Not a chess.com or Lichess rating.
+
 # Pondering on the engine's own position
 
 - Removed the opponent-move guess: the Lichess bot's depth-6 prediction and the `ponder <move>` that
@@ -7,7 +38,7 @@
   UCI: `setoption name Ponder value true` (default off). Lichess: `PONDER=1`; `PONDER_MAX_MS` removed.
 - `finish_search` keeps signalling until the search thread has really stopped (a stop could be lost if it
   landed before `search()` reset its flag).
-- Unchanged: deterministic `bench 9` signature (1368563 nodes before and after), perft, reduced levels.
+- Unchanged: perft, reduced levels. (The `bench 9` node count changed, see the brilliancy section below.)
 - Head-to-head vs the previous version (GUI-style play, 100 ms/move, the human "thinks" 1 s, 16 games from 8
   middlegame positions, both colours, 100-ply cut-off = draw): W9 D7 L0, 78.1% (+221 Elo, 95% CI +115..+387).
   Control with the same persistent table but no pondering, 8 games: W2 D5 L1, 56.2% (CI -104..+210).
