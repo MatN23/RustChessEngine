@@ -8,3 +8,4 @@ __pycache__/
 *.tar.gz
 tmp/
 build_log.txt
+benchmarks/
