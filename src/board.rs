@@ -269,6 +269,30 @@ impl BoardState {
         false
     }
 
+    /// Like `is_square_attacked`, but sliders see the board through `occ` instead of the real
+    /// occupancy. Used to ask "would this square be attacked if the king (or a pinned piece) were
+    /// not where it stands now?" without making the move.
+    #[inline]
+    pub fn is_square_attacked_with_occupancy(&self, sq: u8, by_color: Color, occ: Bitboard) -> bool {
+        let tables = &ATTACK_TABLES;
+        let by = by_color as usize;
+        if tables.pawn_attacks[1 - by][sq as usize] & self.pieces[by][Piece::Pawn as usize] != 0 {
+            return true;
+        }
+        if tables.knight_attacks[sq as usize] & self.pieces[by][Piece::Knight as usize] != 0 {
+            return true;
+        }
+        if tables.king_attacks[sq as usize] & self.pieces[by][Piece::King as usize] != 0 {
+            return true;
+        }
+        let diagonal = self.pieces[by][Piece::Bishop as usize] | self.pieces[by][Piece::Queen as usize];
+        if tables.get_bishop_attacks(sq, occ) & diagonal != 0 {
+            return true;
+        }
+        let straight = self.pieces[by][Piece::Rook as usize] | self.pieces[by][Piece::Queen as usize];
+        tables.get_rook_attacks(sq, occ) & straight != 0
+    }
+
     /// Position after passing the turn (null move). The en-passant square is cleared
     /// *and its Zobrist key removed*, so the hash always equals the hash of the same
     /// position rebuilt from FEN. Repetition history is not extended.

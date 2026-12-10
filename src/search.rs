@@ -1972,8 +1972,11 @@ impl TranspositionTable {
     }
 
     fn clear(&mut self) {
-        for slot in self.table.iter() {
-            slot.store(0, Ordering::Relaxed);
+        // `&mut self` means no search is touching the table, and an all-zero `AtomicU64` is the
+        // empty entry, so one bulk memset replaces millions of individual atomic stores.
+        // SAFETY: `AtomicU64` has the same layout as `u64`; the pointer and length come from the Vec.
+        unsafe {
+            std::ptr::write_bytes(self.table.as_mut_ptr(), 0, self.table.len());
         }
         self.current_age.store(0, Ordering::Relaxed);
     }

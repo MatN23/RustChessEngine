@@ -1,3 +1,35 @@
+# Speed optimizations (no change to any search decision)
+
+All of these are pure speed-ups: the node count of `bench 9` is exactly the same before and after
+(1,061,166 at the default hash, 1,066,329 at `Hash 16`), so every move is chosen identically, only sooner.
+
+- **Evaluation cache** (`eval_cache` in `src/eval.rs`): `evaluate` is a pure function of the piece placement,
+  side to move and castling rights (all in the Zobrist hash) plus the fifty-move rule (checked before the cache),
+  and the same position is reached again and again through transpositions and quiescence. A per-thread 4 MiB
+  table keyed by the hash now returns it. A test runs real searches with every cache hit compared to a fresh
+  evaluation.
+- **Legality without making the move** (`MoveGenerator::is_legal`): ordinary king moves are tested by attack
+  lookup with the king removed from the occupancy, and pieces on a line through the king by checking whether
+  vacating the square opens a slider attack. Castling, en passant and check evasions still use the exact slow
+  path. A test compares the legal move list and `has_legal_move` with the make-the-move test on ~28,000 positions
+  of random games (it was verified to fail when the pin test is deliberately broken).
+- **Pawn terms**: passed-pawn masks come from compile-time tables instead of loops, pawn chains are counted with
+  shifts. A test compares both with the original loop implementations (kept as test-only references).
+- **Transposition table clear** is one `memset` instead of one atomic store per entry (`ucinewgame`, `ClearHash`).
+
+Measured on a 1-core sandbox with the project's real release profile (fat LTO), best of 3, user CPU seconds for
+`bench 9`: original release 1.67 s (`Hash 16`) / 2.41 s (`Hash 512`); before these changes 1.31 s / 2.09 s;
+after 0.95 s / 1.62 s, i.e. 1.38x / 1.29x faster than before for identical search results (1.76x / 1.49x faster
+than the original release, which also searched more nodes).
+
+Strength: optimized vs pre-optimization build, equal conditions (no pondering, 100 ms/move, 8 middlegame
+positions, both colours, 100-ply cut-off = draw), 63 games: W17 D44 L2, 61.9%, +84 Elo (95% CI +40..+131), average
+depth 9.47 vs 9.09. Against Stockfish 16 `UCI_Elo 2300` (100 ms/move each side, no pondering), 50 games with
+`elo_bench`: W33 D3 L14, 69.0%, +139 Elo (95% CI +46..+256), about 2439 on Stockfish's scale (interval about
+2346..2556). The earlier 100-game run of the pre-optimization build scored 55.0% (W49 D12 L39); the difference
+(14 points) is about 1.7 standard errors, so it points the same way as the head-to-head result but is not
+proof by itself.
+
 # Brilliancy: window and default bias
 
 - `BrilliancyBias` default 15 -> 30; new option `BrilliancyMaxScore` (default 300, was a fixed 600): the

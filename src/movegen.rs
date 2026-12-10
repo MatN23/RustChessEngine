@@ -85,6 +85,46 @@ impl MoveGenerator {
         Self::filter_legal(board, tactical)
     }
 
+    /// Exact legality of one pseudo-legal move for the side to move.
+    ///
+    /// Only castling, en passant and check evasions are made on a board. An ordinary king move is
+    /// legal iff its destination is not attacked once the king has left its square (so a slider
+    /// cannot "see through" it), and any other move is legal iff vacating `from` (and occupying
+    /// `to`, possibly capturing an attacker) does not open a slider attack on the king. Moves of
+    /// pieces that are not on a line through the king cannot expose it and need no test.
+    #[inline]
+    fn is_legal(
+        board: &BoardState,
+        mv: &Move,
+        us: Color,
+        king_sq: u8,
+        in_check: bool,
+        king_lines: Bitboard,
+    ) -> bool {
+        let special = mv.flags == EP_CAPTURE || mv.flags == KING_CASTLE || mv.flags == QUEEN_CASTLE;
+        if in_check || special {
+            let mut nb = board.clone_lite();
+            nb.make_move(mv);
+            return !nb.is_in_check(us);
+        }
+        let them = us.flip();
+        if mv.from == king_sq {
+            let occ = board.all_pieces & !(1u64 << king_sq);
+            return !board.is_square_attacked_with_occupancy(mv.to, them, occ);
+        }
+        if (king_lines >> mv.from) & 1 == 0 {
+            return true;
+        }
+        let from_bit = 1u64 << mv.from;
+        let to_bit = 1u64 << mv.to;
+        let occ = (board.all_pieces & !from_bit) | to_bit;
+        let enemy = them as usize;
+        let diagonal = (board.pieces[enemy][Piece::Bishop as usize] | board.pieces[enemy][Piece::Queen as usize]) & !to_bit;
+        let straight = (board.pieces[enemy][Piece::Rook as usize] | board.pieces[enemy][Piece::Queen as usize]) & !to_bit;
+        ATTACK_TABLES.get_bishop_attacks(king_sq, occ) & diagonal == 0
+            && ATTACK_TABLES.get_rook_attacks(king_sq, occ) & straight == 0
+    }
+
     /// True if the side to move has at least one legal move. Exits at the first
     /// legal move found, so it is far cheaper than generating the full legal list
     /// (used for stalemate detection at quiet quiescence leaves).
@@ -97,16 +137,7 @@ impl MoveGenerator {
         let in_check = board.is_square_attacked(king_sq, us.flip());
         let king_lines = ATTACK_TABLES.get_queen_attacks(king_sq, 0);
         for mv in Self::generate_pseudo_legal(board) {
-            let needs_test = in_check
-                || mv.from == king_sq
-                || mv.flags == EP_CAPTURE
-                || (king_lines >> mv.from) & 1 != 0;
-            if !needs_test {
-                return true;
-            }
-            let mut nb = board.clone_lite();
-            nb.make_move(&mv);
-            if !nb.is_in_check(us) {
+            if Self::is_legal(board, &mv, us, king_sq, in_check, king_lines) {
                 return true;
             }
         }
@@ -129,18 +160,9 @@ impl MoveGenerator {
         let mut legal_moves = MoveList::with_capacity(pseudo_legal.len());
 
         for mv in pseudo_legal {
-            let needs_test = in_check
-                || mv.from == king_sq
-                || mv.flags == EP_CAPTURE
-                || (king_lines >> mv.from) & 1 != 0;
-            if needs_test {
-                let mut new_board = board.clone_lite();
-                new_board.make_move(&mv);
-                if new_board.is_in_check(us) {
-                    continue;
-                }
+            if Self::is_legal(board, &mv, us, king_sq, in_check, king_lines) {
+                legal_moves.push(mv);
             }
-            legal_moves.push(mv);
         }
 
         legal_moves
@@ -411,6 +433,64 @@ fn square_name(sq: u8) -> String {
 #[cfg(test)]
 mod tactical_move_tests {
     use super::*;
+
+    /// The fast legality check (pins and king moves without making the move) must give exactly the
+    /// answer of the slow one (make the move, look at the king) in every position of many random
+    /// games: checks, pins, en passant, castling, promotions and discovered attacks included.
+    #[test]
+    fn fast_legality_matches_make_move_legality_in_random_games() {
+        use rand::{rngs::StdRng, Rng, SeedableRng};
+        fn slow(board: &BoardState) -> Vec<(u8, u8, u8)> {
+            let us = board.side_to_move;
+            let mut v: Vec<_> = MoveGenerator::generate_pseudo_legal(board)
+                .into_iter()
+                .filter(|m| {
+                    let mut nb = board.clone_lite();
+                    nb.make_move(m);
+                    !nb.is_in_check(us)
+                })
+                .map(|m| (m.from, m.to, m.flags))
+                .collect();
+            v.sort();
+            v
+        }
+        let fens = [
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N1P/1PP1QPP1/R4RK1 w - - 0 10",
+            "4k3/8/8/8/8/8/4r3/4K2R w K - 0 1",
+        ];
+        let mut rng = StdRng::seed_from_u64(42);
+        let mut positions = 0usize;
+        for fen in fens {
+            for _ in 0..40 {
+                let mut board = BoardState::from_fen(fen).unwrap();
+                for _ply in 0..120 {
+                    let reference = slow(&board);
+                    let legal = MoveGenerator::generate_legal_moves(&board);
+                    let mut fast: Vec<_> = legal.iter().map(|m| (m.from, m.to, m.flags)).collect();
+                    fast.sort();
+                    assert_eq!(fast, reference, "legal moves differ in {}", board.to_fen());
+                    assert_eq!(
+                        MoveGenerator::has_legal_move(&board),
+                        !reference.is_empty(),
+                        "has_legal_move differs in {}",
+                        board.to_fen()
+                    );
+                    positions += 1;
+                    if legal.is_empty() {
+                        break;
+                    }
+                    let mv = legal[rng.gen_range(0..legal.len())];
+                    board.make_move(&mv);
+                }
+            }
+        }
+        assert!(positions > 5_000, "only {positions} positions were compared");
+    }
 
     #[test]
     fn tactical_generation_includes_quiet_promotions() {

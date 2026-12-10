@@ -192,7 +192,104 @@ const KING_PST_EG: [i32; 64] = [
     -53, -34, -21, -11, -28, -14, -24, -43,
 ];
 
+/// Squares that must be free of enemy pawns for a pawn to be passed (its file and both neighbours,
+/// all ranks ahead of it), and the squares straight ahead of it on its own file. Index: [white=0 /
+/// black=1][square].
+struct PawnMasks {
+    passed_ahead: [[Bitboard; 64]; 2],
+    file_ahead: [[Bitboard; 64]; 2],
+}
+
+const fn build_pawn_masks() -> PawnMasks {
+    let mut passed_ahead = [[0u64; 64]; 2];
+    let mut file_ahead = [[0u64; 64]; 2];
+    let mut sq = 0usize;
+    while sq < 64 {
+        let file = sq % 8;
+        let rank = sq / 8;
+        let mut r = rank + 1;
+        while r < 8 {
+            if file > 0 {
+                passed_ahead[0][sq] |= 1u64 << (r * 8 + file - 1);
+            }
+            passed_ahead[0][sq] |= 1u64 << (r * 8 + file);
+            if file < 7 {
+                passed_ahead[0][sq] |= 1u64 << (r * 8 + file + 1);
+            }
+            file_ahead[0][sq] |= 1u64 << (r * 8 + file);
+            r += 1;
+        }
+        let mut r = 0;
+        while r < rank {
+            if file > 0 {
+                passed_ahead[1][sq] |= 1u64 << (r * 8 + file - 1);
+            }
+            passed_ahead[1][sq] |= 1u64 << (r * 8 + file);
+            if file < 7 {
+                passed_ahead[1][sq] |= 1u64 << (r * 8 + file + 1);
+            }
+            file_ahead[1][sq] |= 1u64 << (r * 8 + file);
+            r += 1;
+        }
+        sq += 1;
+    }
+    PawnMasks { passed_ahead, file_ahead }
+}
+
+static PAWN_MASKS: PawnMasks = build_pawn_masks();
+
 pub struct Evaluator;
+
+/// Per-thread evaluation cache keyed by the position hash.
+///
+/// `evaluate` is a pure function of the piece placement, the side to move and the castling rights
+/// (all covered by the Zobrist hash) plus the fifty-move draw rule (checked before the cache is
+/// used), so a hit returns exactly what a fresh evaluation would. It is by far the most expensive
+/// part of a node, and the same position is reached again and again through transpositions and in
+/// the quiescence search.
+mod eval_cache {
+    use std::cell::UnsafeCell;
+
+    #[derive(Clone, Copy)]
+    struct Entry {
+        key: u64,
+        score: i32,
+        tactical: bool,
+        valid: bool,
+    }
+
+    const EMPTY: Entry = Entry { key: 0, score: 0, tactical: false, valid: false };
+    /// 2^18 entries * 16 bytes = 4 MiB per search thread.
+    const SIZE: usize = 1 << 18;
+
+    thread_local! {
+        static CACHE: UnsafeCell<Box<[Entry]>> = UnsafeCell::new(vec![EMPTY; SIZE].into_boxed_slice());
+    }
+
+    #[cfg(test)]
+    pub static VERIFY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+    #[inline]
+    pub fn get_or_compute(key: u64, compute: impl FnOnce() -> (i32, bool)) -> (i32, bool) {
+        CACHE.with(|cell| {
+            // SAFETY: the cache is thread-local and `compute` never touches it, so there is no
+            // other reference to the table while this one is alive.
+            let table = unsafe { &mut *cell.get() };
+            let slot = &mut table[(key as usize) & (SIZE - 1)];
+            if slot.valid && slot.key == key {
+                let hit = (slot.score, slot.tactical);
+                #[cfg(test)]
+                if VERIFY.load(std::sync::atomic::Ordering::Relaxed) {
+                    assert_eq!(compute(), hit, "evaluation cache returned a stale value for hash {key:#x}");
+                }
+                return hit;
+            }
+            let (score, tactical) = compute();
+            *slot = Entry { key, score, tactical, valid: true };
+            (score, tactical)
+        })
+    }
+}
 
 /// Percent weight applied to each evaluation term, in `term_breakdown` order:
 /// [material+PST, pawn_structure, mobility, king_safety, space, rook, bishop,
@@ -259,6 +356,14 @@ impl Evaluator {
     /// unprotected piece that the opponent can win in a static exchange.
     /// Sharing this result avoids rebuilding attack maps in the search.
     pub fn evaluate_with_tactical_info(board: &BoardState) -> (i32, bool) {
+        // The fifty-move rule is not part of the position hash, so it bypasses the cache.
+        if board.halfmove_clock >= 100 {
+            return (0, false);
+        }
+        eval_cache::get_or_compute(board.hash, || Self::evaluate_uncached(board))
+    }
+
+    fn evaluate_uncached(board: &BoardState) -> (i32, bool) {
         // Quick draw detection
         if board.is_insufficient_material() || board.halfmove_clock >= 100 {
             return (0, false);
@@ -686,8 +791,8 @@ impl Evaluator {
         score
     }
 
-    //  Pawn Storm Evaluation
-    fn passed_pawn_evaluation(board: &BoardState, phase: i32) -> i32 {
+    #[cfg(test)]
+    fn passed_pawn_evaluation_reference(board: &BoardState, phase: i32) -> i32 {
         let mut score = 0;
         let white_pawns = board.pieces[0][Piece::Pawn as usize];
         let black_pawns = board.pieces[1][Piece::Pawn as usize];
@@ -818,12 +923,122 @@ impl Evaluator {
         score
     }
 
-    fn pawn_chains(board: &BoardState, _phase: i32) -> i32 {
+    //  Pawn Storm Evaluation
+    fn passed_pawn_evaluation(board: &BoardState, phase: i32) -> i32 {
+        let mut score = 0;
+        let white_pawns = board.pieces[0][Piece::Pawn as usize];
+        let black_pawns = board.pieces[1][Piece::Pawn as usize];
+
+        let mut white = white_pawns;
+        while white != 0 {
+            let (remaining, square_opt) = pop_lsb(white);
+            white = remaining;
+            let square = square_opt.unwrap();
+            let file = square % 8;
+            let rank = square / 8;
+
+            let enemy_pawns_ahead = PAWN_MASKS.passed_ahead[0][square as usize];
+
+            if black_pawns & enemy_pawns_ahead == 0 {
+                let mut bonus = PASSED_PAWN_BONUS[rank as usize];
+                let mut protection_mask = 0u64;
+                if file > 0 && square >= 9 {
+                    protection_mask |= 1u64 << (square - 9);
+                }
+                if file < 7 && square >= 7 {
+                    protection_mask |= 1u64 << (square - 7);
+                }
+                if white_pawns & protection_mask != 0 {
+                    bonus += PROTECTED_PASSED_PAWN[rank as usize];
+                }
+
+                // A piece in the promotion file can blockade the pawn.
+                let blockaded = board.all_pieces & PAWN_MASKS.file_ahead[0][square as usize] != 0;
+                if blockaded {
+                    bonus /= 2;
+                }
+
+                // Use the queening square for king proximity. A distant king
+                // must not generate a negative proximity bonus.
+                let promotion_square = 56 + file;
+                if let Some(king_sq) = board.get_king_square(Color::White) {
+                    let distance = ((king_sq / 8) as i32 - (promotion_square / 8) as i32)
+                        .abs()
+                        .max(((king_sq % 8) as i32 - (promotion_square % 8) as i32).abs());
+                    bonus += ((7 - distance).max(0) * (24 - phase)) / 12;
+                }
+                if let Some(enemy_king_sq) = board.get_king_square(Color::Black) {
+                    let distance = ((enemy_king_sq / 8) as i32 - (promotion_square / 8) as i32)
+                        .abs()
+                        .max(((enemy_king_sq % 8) as i32 - (promotion_square % 8) as i32).abs());
+                    bonus -= ((7 - distance).max(0) * (24 - phase)) / 8;
+                }
+                score += bonus;
+            }
+        }
+
+        let mut black = black_pawns;
+        while black != 0 {
+            let (remaining, square_opt) = pop_lsb(black);
+            black = remaining;
+            let square = square_opt.unwrap();
+            let file = square % 8;
+            let rank = square / 8;
+
+            let enemy_pawns_ahead = PAWN_MASKS.passed_ahead[1][square as usize];
+
+            if white_pawns & enemy_pawns_ahead == 0 {
+                let relative_rank = (7 - rank) as usize;
+                let mut bonus = PASSED_PAWN_BONUS[relative_rank];
+                let mut protection_mask = 0u64;
+                if file > 0 && square + 7 < 64 {
+                    protection_mask |= 1u64 << (square + 7);
+                }
+                if file < 7 && square + 9 < 64 {
+                    protection_mask |= 1u64 << (square + 9);
+                }
+                if black_pawns & protection_mask != 0 {
+                    bonus += PROTECTED_PASSED_PAWN[relative_rank];
+                }
+
+                let blockaded = board.all_pieces & PAWN_MASKS.file_ahead[1][square as usize] != 0;
+                if blockaded {
+                    bonus /= 2;
+                }
+
+                let promotion_square = file;
+                if let Some(king_sq) = board.get_king_square(Color::Black) {
+                    let distance = ((king_sq / 8) as i32 - (promotion_square / 8) as i32)
+                        .abs()
+                        .max(((king_sq % 8) as i32 - (promotion_square % 8) as i32).abs());
+                    bonus += ((7 - distance).max(0) * (24 - phase)) / 12;
+                }
+                if let Some(enemy_king_sq) = board.get_king_square(Color::White) {
+                    let distance = ((enemy_king_sq / 8) as i32 - (promotion_square / 8) as i32)
+                        .abs()
+                        .max(((enemy_king_sq % 8) as i32 - (promotion_square % 8) as i32).abs());
+                    bonus -= ((7 - distance).max(0) * (24 - phase)) / 8;
+                }
+                score -= bonus;
+            }
+        }
+        score
+    }
+
+    /// +PAWN_CHAIN_BONUS for every white pawn defended by a white pawn, minus the same for black.
+    #[inline]
+    fn pawn_chain_score(white_pawns: Bitboard, black_pawns: Bitboard) -> i32 {
+        let white_defended = white_pawns & (((white_pawns << 9) & !FILE_A) | ((white_pawns << 7) & !FILE_H));
+        let black_defended = black_pawns & (((black_pawns >> 9) & !FILE_H) | ((black_pawns >> 7) & !FILE_A));
+        PAWN_CHAIN_BONUS * (count_bits(white_defended) as i32 - count_bits(black_defended) as i32)
+    }
+
+    #[cfg(test)]
+    fn pawn_chain_score_reference(board: &BoardState) -> i32 {
         let mut score = 0;
         let white_pawns = board.pieces[0][Piece::Pawn as usize];
         let black_pawns = board.pieces[1][Piece::Pawn as usize];
         let tables = &ATTACK_TABLES;
-
         // White pawn chains - count pawns defended by other pawns
         let mut temp = white_pawns;
         while temp != 0 {
@@ -850,7 +1065,18 @@ impl Evaluator {
                 score -= PAWN_CHAIN_BONUS;
             }
         }
-        
+        score
+    }
+
+    fn pawn_chains(board: &BoardState, _phase: i32) -> i32 {
+        let mut score = 0;
+        let white_pawns = board.pieces[0][Piece::Pawn as usize];
+        let black_pawns = board.pieces[1][Piece::Pawn as usize];
+        let tables = &ATTACK_TABLES;
+
+        // Pawns defended by another pawn (the defender stands diagonally behind), counted with shifts.
+        score += Self::pawn_chain_score(white_pawns, black_pawns);
+
         // Backward pawns - pawns that can't advance because enemy pawns control the stop square
         // and no friendly pawns on adjacent files can support them
         for file in 0..8u8 {
@@ -1680,6 +1906,56 @@ mod evaluation_regression_tests {
             BoardState::from_fen("7k/8/8/8/8/8/5P2/6BK w - - 0 1").unwrap();
         assert_eq!(Evaluator::fianchetto_patterns(&g2_bishop), FIANCHETTO_BONUS);
         assert_eq!(Evaluator::fianchetto_patterns(&g1_bishop), 0);
+    }
+
+    /// The mask-based passed-pawn code and the shift-based pawn-chain count must equal the original
+    /// loop implementations on every position of many random games.
+    #[test]
+    fn faster_pawn_terms_equal_the_original_loops() {
+        let positions = crate::movegen::random_playout_positions(4000, 11);
+        assert!(positions.len() >= 4000);
+        for board in &positions {
+            for phase in [0, 8, 16, 24] {
+                assert_eq!(
+                    Evaluator::passed_pawn_evaluation(board, phase),
+                    Evaluator::passed_pawn_evaluation_reference(board, phase),
+                    "passed pawns differ in {}",
+                    board.to_fen()
+                );
+            }
+            let white = board.pieces[0][Piece::Pawn as usize];
+            let black = board.pieces[1][Piece::Pawn as usize];
+            assert_eq!(
+                Evaluator::pawn_chain_score(white, black),
+                Evaluator::pawn_chain_score_reference(board),
+                "pawn chains differ in {}",
+                board.to_fen()
+            );
+        }
+    }
+
+    /// The evaluation cache must be invisible: every hit, anywhere in a real search (null moves,
+    /// promotions, en passant, castling included), has to equal a fresh evaluation.
+    #[test]
+    fn evaluation_cache_never_returns_a_stale_value_inside_a_search() {
+        use crate::search::SearchEngine;
+        use std::sync::atomic::Ordering;
+        let fens = [
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            "8/8/4k3/8/2p5/8/B2P2K1/8 w - - 0 1",
+        ];
+        super::eval_cache::VERIFY.store(true, Ordering::SeqCst);
+        let engine = SearchEngine::new(1);
+        for fen in fens {
+            let board = BoardState::from_fen(fen).unwrap();
+            engine.new_game();
+            engine.search_quiet(board, 6, None);
+        }
+        super::eval_cache::VERIFY.store(false, Ordering::SeqCst);
     }
 
     #[test]
