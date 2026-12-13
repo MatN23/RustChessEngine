@@ -1,0 +1,1800 @@
+{"config": "B (all)", "mask": 127, "game": 0, "points": 1.0, "plies": 79}
+{"config": "plain (0)", "mask": 0, "game": 0, "points": 1.0, "plies": 61}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 0, "points": 0.0, "plies": 146}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 0, "points": 0.0, "plies": 128}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 0, "points": 1.0, "plies": 143}
+{"config": "B minus correction history", "mask": 119, "game": 0, "points": 1.0, "plies": 69}
+{"config": "B minus ProbCut", "mask": 111, "game": 0, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 0, "points": 1.0, "plies": 69}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 0, "points": 0.0, "plies": 86}
+{"config": "B (all)", "mask": 127, "game": 1, "points": 0.5, "plies": 70}
+{"config": "plain (0)", "mask": 0, "game": 1, "points": 0.5, "plies": 400}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 1, "points": 1.0, "plies": 150}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 1, "points": 1.0, "plies": 102}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 1, "points": 1.0, "plies": 140}
+{"config": "B minus correction history", "mask": 119, "game": 1, "points": 1.0, "plies": 102}
+{"config": "B minus ProbCut", "mask": 111, "game": 1, "points": 1.0, "plies": 84}
+{"config": "B minus deeper pruning", "mask": 95, "game": 1, "points": 1.0, "plies": 200}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 1, "points": 0.0, "plies": 195}
+{"config": "B (all)", "mask": 127, "game": 2, "points": 1.0, "plies": 81}
+{"config": "plain (0)", "mask": 0, "game": 2, "points": 0.5, "plies": 241}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 2, "points": 0.5, "plies": 111}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 2, "points": 1.0, "plies": 155}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 2, "points": 0.5, "plies": 87}
+{"config": "B minus correction history", "mask": 119, "game": 2, "points": 1.0, "plies": 113}
+{"config": "B minus ProbCut", "mask": 111, "game": 2, "points": 1.0, "plies": 179}
+{"config": "B minus deeper pruning", "mask": 95, "game": 2, "points": 1.0, "plies": 123}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 2, "points": 1.0, "plies": 165}
+{"config": "B (all)", "mask": 127, "game": 3, "points": 1.0, "plies": 108}
+{"config": "plain (0)", "mask": 0, "game": 3, "points": 1.0, "plies": 108}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 3, "points": 0.5, "plies": 162}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 3, "points": 1.0, "plies": 64}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 3, "points": 1.0, "plies": 116}
+{"config": "B minus correction history", "mask": 119, "game": 3, "points": 1.0, "plies": 64}
+{"config": "B minus ProbCut", "mask": 111, "game": 3, "points": 1.0, "plies": 178}
+{"config": "B minus deeper pruning", "mask": 95, "game": 3, "points": 1.0, "plies": 206}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 3, "points": 0.5, "plies": 204}
+{"config": "B (all)", "mask": 127, "game": 4, "points": 0.5, "plies": 55}
+{"config": "plain (0)", "mask": 0, "game": 4, "points": 1.0, "plies": 67}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 4, "points": 1.0, "plies": 89}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 4, "points": 1.0, "plies": 65}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 4, "points": 1.0, "plies": 71}
+{"config": "B minus correction history", "mask": 119, "game": 4, "points": 1.0, "plies": 129}
+{"config": "B minus ProbCut", "mask": 111, "game": 4, "points": 1.0, "plies": 139}
+{"config": "B minus deeper pruning", "mask": 95, "game": 4, "points": 0.0, "plies": 134}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 4, "points": 1.0, "plies": 87}
+{"config": "B (all)", "mask": 127, "game": 5, "points": 0.0, "plies": 125}
+{"config": "plain (0)", "mask": 0, "game": 5, "points": 1.0, "plies": 106}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 5, "points": 0.0, "plies": 155}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 5, "points": 1.0, "plies": 110}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 5, "points": 0.5, "plies": 196}
+{"config": "B minus correction history", "mask": 119, "game": 5, "points": 0.0, "plies": 195}
+{"config": "B minus ProbCut", "mask": 111, "game": 5, "points": 1.0, "plies": 58}
+{"config": "B minus deeper pruning", "mask": 95, "game": 5, "points": 1.0, "plies": 162}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 5, "points": 1.0, "plies": 80}
+{"config": "B (all)", "mask": 127, "game": 6, "points": 1.0, "plies": 143}
+{"config": "plain (0)", "mask": 0, "game": 6, "points": 1.0, "plies": 133}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 6, "points": 0.0, "plies": 108}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 6, "points": 0.5, "plies": 157}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 6, "points": 0.0, "plies": 220}
+{"config": "B minus correction history", "mask": 119, "game": 6, "points": 1.0, "plies": 83}
+{"config": "B minus ProbCut", "mask": 111, "game": 6, "points": 1.0, "plies": 111}
+{"config": "B minus deeper pruning", "mask": 95, "game": 6, "points": 1.0, "plies": 89}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 6, "points": 0.0, "plies": 96}
+{"config": "B (all)", "mask": 127, "game": 7, "points": 0.5, "plies": 262}
+{"config": "plain (0)", "mask": 0, "game": 7, "points": 0.0, "plies": 93}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 7, "points": 1.0, "plies": 74}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 7, "points": 0.0, "plies": 187}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 7, "points": 1.0, "plies": 108}
+{"config": "B minus correction history", "mask": 119, "game": 7, "points": 1.0, "plies": 142}
+{"config": "B minus ProbCut", "mask": 111, "game": 7, "points": 1.0, "plies": 150}
+{"config": "B minus deeper pruning", "mask": 95, "game": 7, "points": 0.5, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 7, "points": 1.0, "plies": 102}
+{"config": "B (all)", "mask": 127, "game": 8, "points": 1.0, "plies": 69}
+{"config": "plain (0)", "mask": 0, "game": 8, "points": 1.0, "plies": 107}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 8, "points": 1.0, "plies": 93}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 8, "points": 1.0, "plies": 85}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 8, "points": 1.0, "plies": 83}
+{"config": "B minus correction history", "mask": 119, "game": 8, "points": 1.0, "plies": 49}
+{"config": "B minus ProbCut", "mask": 111, "game": 8, "points": 1.0, "plies": 39}
+{"config": "B minus deeper pruning", "mask": 95, "game": 8, "points": 1.0, "plies": 129}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 8, "points": 1.0, "plies": 169}
+{"config": "B (all)", "mask": 127, "game": 9, "points": 0.5, "plies": 119}
+{"config": "plain (0)", "mask": 0, "game": 9, "points": 1.0, "plies": 136}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 9, "points": 1.0, "plies": 110}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 9, "points": 1.0, "plies": 138}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 9, "points": 1.0, "plies": 64}
+{"config": "B minus correction history", "mask": 119, "game": 9, "points": 1.0, "plies": 116}
+{"config": "B minus ProbCut", "mask": 111, "game": 9, "points": 1.0, "plies": 100}
+{"config": "B minus deeper pruning", "mask": 95, "game": 9, "points": 1.0, "plies": 90}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 9, "points": 1.0, "plies": 72}
+{"config": "B (all)", "mask": 127, "game": 10, "points": 1.0, "plies": 73}
+{"config": "plain (0)", "mask": 0, "game": 10, "points": 0.0, "plies": 130}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 10, "points": 1.0, "plies": 113}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 10, "points": 0.5, "plies": 215}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 10, "points": 1.0, "plies": 89}
+{"config": "B minus correction history", "mask": 119, "game": 10, "points": 1.0, "plies": 71}
+{"config": "B minus ProbCut", "mask": 111, "game": 10, "points": 0.5, "plies": 205}
+{"config": "B minus deeper pruning", "mask": 95, "game": 10, "points": 1.0, "plies": 83}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 10, "points": 1.0, "plies": 97}
+{"config": "B (all)", "mask": 127, "game": 11, "points": 1.0, "plies": 48}
+{"config": "plain (0)", "mask": 0, "game": 11, "points": 1.0, "plies": 88}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 11, "points": 0.5, "plies": 88}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 11, "points": 0.5, "plies": 94}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 11, "points": 0.0, "plies": 69}
+{"config": "B minus correction history", "mask": 119, "game": 11, "points": 1.0, "plies": 218}
+{"config": "B minus ProbCut", "mask": 111, "game": 11, "points": 1.0, "plies": 92}
+{"config": "B minus deeper pruning", "mask": 95, "game": 11, "points": 1.0, "plies": 110}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 11, "points": 1.0, "plies": 154}
+{"config": "B (all)", "mask": 127, "game": 12, "points": 0.5, "plies": 298}
+{"config": "plain (0)", "mask": 0, "game": 12, "points": 1.0, "plies": 123}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 12, "points": 1.0, "plies": 81}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 12, "points": 0.0, "plies": 74}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 12, "points": 1.0, "plies": 37}
+{"config": "B minus correction history", "mask": 119, "game": 12, "points": 1.0, "plies": 147}
+{"config": "B minus ProbCut", "mask": 111, "game": 12, "points": 0.0, "plies": 202}
+{"config": "B minus deeper pruning", "mask": 95, "game": 12, "points": 1.0, "plies": 85}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 12, "points": 0.5, "plies": 357}
+{"config": "B (all)", "mask": 127, "game": 13, "points": 0.0, "plies": 173}
+{"config": "plain (0)", "mask": 0, "game": 13, "points": 0.0, "plies": 177}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 13, "points": 1.0, "plies": 80}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 13, "points": 1.0, "plies": 84}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 13, "points": 1.0, "plies": 82}
+{"config": "B minus correction history", "mask": 119, "game": 13, "points": 1.0, "plies": 54}
+{"config": "B minus ProbCut", "mask": 111, "game": 13, "points": 0.5, "plies": 88}
+{"config": "B minus deeper pruning", "mask": 95, "game": 13, "points": 1.0, "plies": 180}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 13, "points": 0.5, "plies": 302}
+{"config": "B (all)", "mask": 127, "game": 14, "points": 0.0, "plies": 166}
+{"config": "plain (0)", "mask": 0, "game": 14, "points": 1.0, "plies": 91}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 14, "points": 0.0, "plies": 148}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 14, "points": 0.0, "plies": 206}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 14, "points": 0.5, "plies": 87}
+{"config": "B minus correction history", "mask": 119, "game": 14, "points": 0.0, "plies": 84}
+{"config": "B minus ProbCut", "mask": 111, "game": 14, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 14, "points": 0.5, "plies": 115}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 14, "points": 0.0, "plies": 136}
+{"config": "B (all)", "mask": 127, "game": 15, "points": 1.0, "plies": 52}
+{"config": "plain (0)", "mask": 0, "game": 15, "points": 1.0, "plies": 160}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 15, "points": 0.5, "plies": 180}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 15, "points": 1.0, "plies": 54}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 15, "points": 1.0, "plies": 74}
+{"config": "B minus correction history", "mask": 119, "game": 15, "points": 0.5, "plies": 96}
+{"config": "B minus ProbCut", "mask": 111, "game": 15, "points": 1.0, "plies": 102}
+{"config": "B minus deeper pruning", "mask": 95, "game": 15, "points": 1.0, "plies": 102}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 15, "points": 1.0, "plies": 106}
+{"config": "B (all)", "mask": 127, "game": 16, "points": 1.0, "plies": 121}
+{"config": "plain (0)", "mask": 0, "game": 16, "points": 1.0, "plies": 59}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 16, "points": 0.0, "plies": 186}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 16, "points": 1.0, "plies": 213}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 16, "points": 1.0, "plies": 113}
+{"config": "B minus correction history", "mask": 119, "game": 16, "points": 0.0, "plies": 196}
+{"config": "B minus ProbCut", "mask": 111, "game": 16, "points": 0.0, "plies": 160}
+{"config": "B minus deeper pruning", "mask": 95, "game": 16, "points": 1.0, "plies": 89}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 16, "points": 0.5, "plies": 266}
+{"config": "B (all)", "mask": 127, "game": 17, "points": 1.0, "plies": 68}
+{"config": "plain (0)", "mask": 0, "game": 17, "points": 1.0, "plies": 124}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 17, "points": 1.0, "plies": 66}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 17, "points": 1.0, "plies": 102}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 17, "points": 1.0, "plies": 98}
+{"config": "B minus correction history", "mask": 119, "game": 17, "points": 1.0, "plies": 64}
+{"config": "B minus ProbCut", "mask": 111, "game": 17, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 17, "points": 1.0, "plies": 66}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 17, "points": 0.5, "plies": 136}
+{"config": "B (all)", "mask": 127, "game": 18, "points": 1.0, "plies": 85}
+{"config": "plain (0)", "mask": 0, "game": 18, "points": 1.0, "plies": 171}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 18, "points": 1.0, "plies": 85}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 18, "points": 1.0, "plies": 93}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 18, "points": 0.5, "plies": 97}
+{"config": "B minus correction history", "mask": 119, "game": 18, "points": 1.0, "plies": 97}
+{"config": "B minus ProbCut", "mask": 111, "game": 18, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 18, "points": 0.5, "plies": 276}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 18, "points": 1.0, "plies": 107}
+{"config": "B (all)", "mask": 127, "game": 19, "points": 1.0, "plies": 110}
+{"config": "plain (0)", "mask": 0, "game": 19, "points": 1.0, "plies": 158}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 19, "points": 1.0, "plies": 78}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 19, "points": 0.0, "plies": 117}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 19, "points": 1.0, "plies": 78}
+{"config": "B minus correction history", "mask": 119, "game": 19, "points": 1.0, "plies": 68}
+{"config": "B minus ProbCut", "mask": 111, "game": 19, "points": 1.0, "plies": 62}
+{"config": "B minus deeper pruning", "mask": 95, "game": 19, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 19, "points": 1.0, "plies": 76}
+{"config": "B (all)", "mask": 127, "game": 20, "points": 1.0, "plies": 71}
+{"config": "plain (0)", "mask": 0, "game": 20, "points": 1.0, "plies": 65}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 20, "points": 1.0, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 20, "points": 1.0, "plies": 71}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 20, "points": 1.0, "plies": 113}
+{"config": "B minus correction history", "mask": 119, "game": 20, "points": 1.0, "plies": 35}
+{"config": "B minus ProbCut", "mask": 111, "game": 20, "points": 1.0, "plies": 99}
+{"config": "B minus deeper pruning", "mask": 95, "game": 20, "points": 1.0, "plies": 157}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 20, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 21, "points": 0.0, "plies": 253}
+{"config": "plain (0)", "mask": 0, "game": 21, "points": 1.0, "plies": 136}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 21, "points": 1.0, "plies": 58}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 21, "points": 1.0, "plies": 92}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 21, "points": 0.0, "plies": 149}
+{"config": "B minus correction history", "mask": 119, "game": 21, "points": 1.0, "plies": 100}
+{"config": "B minus ProbCut", "mask": 111, "game": 21, "points": 1.0, "plies": 150}
+{"config": "B minus deeper pruning", "mask": 95, "game": 21, "points": 1.0, "plies": 88}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 21, "points": 1.0, "plies": 108}
+{"config": "B (all)", "mask": 127, "game": 22, "points": 0.5, "plies": 247}
+{"config": "plain (0)", "mask": 0, "game": 22, "points": 1.0, "plies": 93}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 22, "points": 0.0, "plies": 180}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 22, "points": 1.0, "plies": 91}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 22, "points": 1.0, "plies": 123}
+{"config": "B minus correction history", "mask": 119, "game": 22, "points": 1.0, "plies": 81}
+{"config": "B minus ProbCut", "mask": 111, "game": 22, "points": 1.0, "plies": 91}
+{"config": "B minus deeper pruning", "mask": 95, "game": 22, "points": 1.0, "plies": 67}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 22, "points": 1.0, "plies": 75}
+{"config": "B (all)", "mask": 127, "game": 23, "points": 0.5, "plies": 106}
+{"config": "plain (0)", "mask": 0, "game": 23, "points": 1.0, "plies": 158}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 23, "points": 1.0, "plies": 106}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 23, "points": 1.0, "plies": 134}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 23, "points": 1.0, "plies": 130}
+{"config": "B minus correction history", "mask": 119, "game": 23, "points": 0.5, "plies": 168}
+{"config": "B minus ProbCut", "mask": 111, "game": 23, "points": 0.0, "plies": 67}
+{"config": "B minus deeper pruning", "mask": 95, "game": 23, "points": 0.5, "plies": 94}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 23, "points": 0.5, "plies": 164}
+{"config": "B (all)", "mask": 127, "game": 24, "points": 1.0, "plies": 71}
+{"config": "plain (0)", "mask": 0, "game": 24, "points": 1.0, "plies": 91}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 24, "points": 1.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 24, "points": 1.0, "plies": 115}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 24, "points": 1.0, "plies": 93}
+{"config": "B minus correction history", "mask": 119, "game": 24, "points": 0.0, "plies": 204}
+{"config": "B minus ProbCut", "mask": 111, "game": 24, "points": 0.5, "plies": 238}
+{"config": "B minus deeper pruning", "mask": 95, "game": 24, "points": 0.0, "plies": 156}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 24, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 25, "points": 0.0, "plies": 51}
+{"config": "plain (0)", "mask": 0, "game": 25, "points": 1.0, "plies": 68}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 25, "points": 1.0, "plies": 122}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 25, "points": 1.0, "plies": 74}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 25, "points": 1.0, "plies": 110}
+{"config": "B minus correction history", "mask": 119, "game": 25, "points": 0.0, "plies": 201}
+{"config": "B minus ProbCut", "mask": 111, "game": 25, "points": 1.0, "plies": 96}
+{"config": "B minus deeper pruning", "mask": 95, "game": 25, "points": 1.0, "plies": 110}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 25, "points": 1.0, "plies": 70}
+{"config": "B (all)", "mask": 127, "game": 26, "points": 0.5, "plies": 91}
+{"config": "plain (0)", "mask": 0, "game": 26, "points": 1.0, "plies": 75}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 26, "points": 0.0, "plies": 244}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 26, "points": 1.0, "plies": 115}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 26, "points": 1.0, "plies": 65}
+{"config": "B minus correction history", "mask": 119, "game": 26, "points": 1.0, "plies": 95}
+{"config": "B minus ProbCut", "mask": 111, "game": 26, "points": 0.5, "plies": 97}
+{"config": "B minus deeper pruning", "mask": 95, "game": 26, "points": 1.0, "plies": 99}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 26, "points": 0.5, "plies": 263}
+{"config": "B (all)", "mask": 127, "game": 27, "points": 1.0, "plies": 88}
+{"config": "plain (0)", "mask": 0, "game": 27, "points": 1.0, "plies": 94}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 27, "points": 1.0, "plies": 118}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 27, "points": 0.0, "plies": 135}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 27, "points": 1.0, "plies": 64}
+{"config": "B minus correction history", "mask": 119, "game": 27, "points": 1.0, "plies": 70}
+{"config": "B minus ProbCut", "mask": 111, "game": 27, "points": 0.0, "plies": 51}
+{"config": "B minus deeper pruning", "mask": 95, "game": 27, "points": 1.0, "plies": 104}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 27, "points": 1.0, "plies": 142}
+{"config": "B (all)", "mask": 127, "game": 28, "points": 1.0, "plies": 129}
+{"config": "plain (0)", "mask": 0, "game": 28, "points": 1.0, "plies": 111}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 28, "points": 1.0, "plies": 91}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 28, "points": 0.5, "plies": 400}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 28, "points": 1.0, "plies": 61}
+{"config": "B minus correction history", "mask": 119, "game": 28, "points": 1.0, "plies": 89}
+{"config": "B minus ProbCut", "mask": 111, "game": 28, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 28, "points": 1.0, "plies": 79}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 28, "points": 1.0, "plies": 87}
+{"config": "B (all)", "mask": 127, "game": 29, "points": 1.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 29, "points": 1.0, "plies": 152}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 29, "points": 0.0, "plies": 179}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 29, "points": 1.0, "plies": 54}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 29, "points": 1.0, "plies": 104}
+{"config": "B minus correction history", "mask": 119, "game": 29, "points": 0.0, "plies": 73}
+{"config": "B minus ProbCut", "mask": 111, "game": 29, "points": 0.5, "plies": 297}
+{"config": "B minus deeper pruning", "mask": 95, "game": 29, "points": 0.0, "plies": 95}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 29, "points": 1.0, "plies": 90}
+{"config": "B (all)", "mask": 127, "game": 30, "points": 1.0, "plies": 91}
+{"config": "plain (0)", "mask": 0, "game": 30, "points": 1.0, "plies": 99}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 30, "points": 1.0, "plies": 119}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 30, "points": 0.0, "plies": 136}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 30, "points": 1.0, "plies": 77}
+{"config": "B minus correction history", "mask": 119, "game": 30, "points": 0.5, "plies": 149}
+{"config": "B minus ProbCut", "mask": 111, "game": 30, "points": 1.0, "plies": 115}
+{"config": "B minus deeper pruning", "mask": 95, "game": 30, "points": 0.0, "plies": 164}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 30, "points": 1.0, "plies": 107}
+{"config": "B (all)", "mask": 127, "game": 31, "points": 1.0, "plies": 76}
+{"config": "plain (0)", "mask": 0, "game": 31, "points": 1.0, "plies": 106}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 31, "points": 0.0, "plies": 113}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 31, "points": 1.0, "plies": 136}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 31, "points": 0.5, "plies": 144}
+{"config": "B minus correction history", "mask": 119, "game": 31, "points": 0.5, "plies": 250}
+{"config": "B minus ProbCut", "mask": 111, "game": 31, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 31, "points": 1.0, "plies": 80}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 31, "points": 0.5, "plies": 104}
+{"config": "B (all)", "mask": 127, "game": 32, "points": 1.0, "plies": 73}
+{"config": "plain (0)", "mask": 0, "game": 32, "points": 1.0, "plies": 71}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 32, "points": 0.5, "plies": 153}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 32, "points": 1.0, "plies": 151}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 32, "points": 0.0, "plies": 172}
+{"config": "B minus correction history", "mask": 119, "game": 32, "points": 1.0, "plies": 151}
+{"config": "B minus ProbCut", "mask": 111, "game": 32, "points": 0.5, "plies": 115}
+{"config": "B minus deeper pruning", "mask": 95, "game": 32, "points": 1.0, "plies": 87}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 32, "points": 0.0, "plies": 186}
+{"config": "B (all)", "mask": 127, "game": 33, "points": 0.5, "plies": 144}
+{"config": "plain (0)", "mask": 0, "game": 33, "points": 1.0, "plies": 92}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 33, "points": 1.0, "plies": 122}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 33, "points": 1.0, "plies": 80}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 33, "points": 1.0, "plies": 140}
+{"config": "B minus correction history", "mask": 119, "game": 33, "points": 0.0, "plies": 71}
+{"config": "B minus ProbCut", "mask": 111, "game": 33, "points": 0.0, "plies": 129}
+{"config": "B minus deeper pruning", "mask": 95, "game": 33, "points": 0.0, "plies": 197}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 33, "points": 1.0, "plies": 96}
+{"config": "B (all)", "mask": 127, "game": 34, "points": 0.5, "plies": 271}
+{"config": "plain (0)", "mask": 0, "game": 34, "points": 1.0, "plies": 87}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 34, "points": 1.0, "plies": 69}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 34, "points": 0.0, "plies": 196}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 34, "points": 0.5, "plies": 247}
+{"config": "B minus correction history", "mask": 119, "game": 34, "points": 1.0, "plies": 135}
+{"config": "B minus ProbCut", "mask": 111, "game": 34, "points": 1.0, "plies": 111}
+{"config": "B minus deeper pruning", "mask": 95, "game": 34, "points": 1.0, "plies": 71}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 34, "points": 1.0, "plies": 91}
+{"config": "B (all)", "mask": 127, "game": 35, "points": 0.0, "plies": 145}
+{"config": "plain (0)", "mask": 0, "game": 35, "points": 1.0, "plies": 154}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 35, "points": 1.0, "plies": 82}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 35, "points": 0.0, "plies": 89}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 35, "points": 1.0, "plies": 130}
+{"config": "B minus correction history", "mask": 119, "game": 35, "points": 1.0, "plies": 110}
+{"config": "B minus ProbCut", "mask": 111, "game": 35, "points": 1.0, "plies": 88}
+{"config": "B minus deeper pruning", "mask": 95, "game": 35, "points": 0.5, "plies": 158}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 35, "points": 0.0, "plies": 97}
+{"config": "B (all)", "mask": 127, "game": 36, "points": 1.0, "plies": 93}
+{"config": "plain (0)", "mask": 0, "game": 36, "points": 1.0, "plies": 141}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 36, "points": 1.0, "plies": 171}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 36, "points": 1.0, "plies": 105}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 36, "points": 0.5, "plies": 45}
+{"config": "B minus correction history", "mask": 119, "game": 36, "points": 0.5, "plies": 302}
+{"config": "B minus ProbCut", "mask": 111, "game": 36, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 36, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 36, "points": 0.0, "plies": 180}
+{"config": "B (all)", "mask": 127, "game": 37, "points": 1.0, "plies": 88}
+{"config": "plain (0)", "mask": 0, "game": 37, "points": 1.0, "plies": 80}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 37, "points": 1.0, "plies": 170}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 37, "points": 0.5, "plies": 176}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 37, "points": 0.5, "plies": 96}
+{"config": "B minus correction history", "mask": 119, "game": 37, "points": 0.0, "plies": 63}
+{"config": "B minus ProbCut", "mask": 111, "game": 37, "points": 0.5, "plies": 322}
+{"config": "B minus deeper pruning", "mask": 95, "game": 37, "points": 0.5, "plies": 336}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 37, "points": 1.0, "plies": 120}
+{"config": "B (all)", "mask": 127, "game": 38, "points": 1.0, "plies": 141}
+{"config": "plain (0)", "mask": 0, "game": 38, "points": 1.0, "plies": 127}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 38, "points": 0.0, "plies": 132}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 38, "points": 0.0, "plies": 218}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 38, "points": 0.5, "plies": 187}
+{"config": "B minus correction history", "mask": 119, "game": 38, "points": 1.0, "plies": 57}
+{"config": "B minus ProbCut", "mask": 111, "game": 38, "points": 1.0, "plies": 65}
+{"config": "B minus deeper pruning", "mask": 95, "game": 38, "points": 1.0, "plies": 125}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 38, "points": 1.0, "plies": 65}
+{"config": "B (all)", "mask": 127, "game": 39, "points": 0.5, "plies": 106}
+{"config": "plain (0)", "mask": 0, "game": 39, "points": 0.5, "plies": 124}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 39, "points": 0.5, "plies": 260}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 39, "points": 1.0, "plies": 134}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 39, "points": 0.0, "plies": 67}
+{"config": "B minus correction history", "mask": 119, "game": 39, "points": 0.0, "plies": 115}
+{"config": "B minus ProbCut", "mask": 111, "game": 39, "points": 1.0, "plies": 112}
+{"config": "B minus deeper pruning", "mask": 95, "game": 39, "points": 0.5, "plies": 168}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 39, "points": 1.0, "plies": 110}
+{"config": "B (all)", "mask": 127, "game": 40, "points": 1.0, "plies": 127}
+{"config": "plain (0)", "mask": 0, "game": 40, "points": 1.0, "plies": 119}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 40, "points": 1.0, "plies": 137}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 40, "points": 0.0, "plies": 118}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 40, "points": 1.0, "plies": 69}
+{"config": "B minus correction history", "mask": 119, "game": 40, "points": 1.0, "plies": 119}
+{"config": "B minus ProbCut", "mask": 111, "game": 40, "points": 1.0, "plies": 59}
+{"config": "B minus deeper pruning", "mask": 95, "game": 40, "points": 0.5, "plies": 105}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 40, "points": 0.5, "plies": 148}
+{"config": "B (all)", "mask": 127, "game": 41, "points": 0.0, "plies": 165}
+{"config": "plain (0)", "mask": 0, "game": 41, "points": 0.0, "plies": 39}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 41, "points": 0.0, "plies": 69}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 41, "points": 0.0, "plies": 173}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 41, "points": 0.0, "plies": 45}
+{"config": "B minus correction history", "mask": 119, "game": 41, "points": 0.0, "plies": 59}
+{"config": "B minus ProbCut", "mask": 111, "game": 41, "points": 0.5, "plies": 66}
+{"config": "B minus deeper pruning", "mask": 95, "game": 41, "points": 1.0, "plies": 72}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 41, "points": 0.5, "plies": 190}
+{"config": "B (all)", "mask": 127, "game": 42, "points": 0.0, "plies": 148}
+{"config": "plain (0)", "mask": 0, "game": 42, "points": 1.0, "plies": 105}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 42, "points": 1.0, "plies": 95}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 42, "points": 1.0, "plies": 95}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 42, "points": 0.5, "plies": 135}
+{"config": "B minus correction history", "mask": 119, "game": 42, "points": 1.0, "plies": 167}
+{"config": "B minus ProbCut", "mask": 111, "game": 42, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 42, "points": 1.0, "plies": 65}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 42, "points": 1.0, "plies": 97}
+{"config": "B (all)", "mask": 127, "game": 43, "points": 1.0, "plies": 200}
+{"config": "plain (0)", "mask": 0, "game": 43, "points": 1.0, "plies": 214}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 43, "points": 0.5, "plies": 140}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 43, "points": 0.5, "plies": 94}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 43, "points": 0.5, "plies": 113}
+{"config": "B minus correction history", "mask": 119, "game": 43, "points": 1.0, "plies": 76}
+{"config": "B minus ProbCut", "mask": 111, "game": 43, "points": 0.0, "plies": 123}
+{"config": "B minus deeper pruning", "mask": 95, "game": 43, "points": 0.0, "plies": 149}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 43, "points": 1.0, "plies": 206}
+{"config": "B (all)", "mask": 127, "game": 44, "points": 0.0, "plies": 60}
+{"config": "plain (0)", "mask": 0, "game": 44, "points": 1.0, "plies": 149}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 44, "points": 1.0, "plies": 115}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 44, "points": 1.0, "plies": 123}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 44, "points": 0.0, "plies": 98}
+{"config": "B minus correction history", "mask": 119, "game": 44, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 44, "points": 0.5, "plies": 111}
+{"config": "B minus deeper pruning", "mask": 95, "game": 44, "points": 1.0, "plies": 71}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 44, "points": 0.5, "plies": 400}
+{"config": "B (all)", "mask": 127, "game": 45, "points": 1.0, "plies": 132}
+{"config": "plain (0)", "mask": 0, "game": 45, "points": 0.5, "plies": 372}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 45, "points": 0.5, "plies": 172}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 45, "points": 1.0, "plies": 64}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 45, "points": 0.0, "plies": 89}
+{"config": "B minus correction history", "mask": 119, "game": 45, "points": 0.5, "plies": 400}
+{"config": "B minus ProbCut", "mask": 111, "game": 45, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 45, "points": 0.5, "plies": 124}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 45, "points": 1.0, "plies": 168}
+{"config": "B (all)", "mask": 127, "game": 46, "points": 1.0, "plies": 65}
+{"config": "plain (0)", "mask": 0, "game": 46, "points": 1.0, "plies": 165}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 46, "points": 1.0, "plies": 85}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 46, "points": 0.0, "plies": 120}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 46, "points": 0.5, "plies": 223}
+{"config": "B minus correction history", "mask": 119, "game": 46, "points": 0.0, "plies": 130}
+{"config": "B minus ProbCut", "mask": 111, "game": 46, "points": 1.0, "plies": 81}
+{"config": "B minus deeper pruning", "mask": 95, "game": 46, "points": 1.0, "plies": 77}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 46, "points": 1.0, "plies": 99}
+{"config": "B (all)", "mask": 127, "game": 47, "points": 0.5, "plies": 218}
+{"config": "plain (0)", "mask": 0, "game": 47, "points": 0.0, "plies": 91}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 47, "points": 0.0, "plies": 153}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 47, "points": 1.0, "plies": 76}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 47, "points": 1.0, "plies": 112}
+{"config": "B minus correction history", "mask": 119, "game": 47, "points": 1.0, "plies": 110}
+{"config": "B minus ProbCut", "mask": 111, "game": 47, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 47, "points": 1.0, "plies": 70}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 47, "points": 1.0, "plies": 118}
+{"config": "B (all)", "mask": 127, "game": 48, "points": 1.0, "plies": 105}
+{"config": "plain (0)", "mask": 0, "game": 48, "points": 0.0, "plies": 100}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 48, "points": 1.0, "plies": 63}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 48, "points": 1.0, "plies": 97}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 48, "points": 1.0, "plies": 53}
+{"config": "B minus correction history", "mask": 119, "game": 48, "points": 0.0, "plies": 202}
+{"config": "B minus ProbCut", "mask": 111, "game": 48, "points": 1.0, "plies": 115}
+{"config": "B minus deeper pruning", "mask": 95, "game": 48, "points": 0.0, "plies": 248}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 48, "points": 1.0, "plies": 85}
+{"config": "B (all)", "mask": 127, "game": 49, "points": 1.0, "plies": 80}
+{"config": "plain (0)", "mask": 0, "game": 49, "points": 0.0, "plies": 197}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 49, "points": 1.0, "plies": 74}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 49, "points": 1.0, "plies": 76}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 49, "points": 1.0, "plies": 86}
+{"config": "B minus correction history", "mask": 119, "game": 49, "points": 0.5, "plies": 134}
+{"config": "B minus ProbCut", "mask": 111, "game": 49, "points": 1.0, "plies": 86}
+{"config": "B minus deeper pruning", "mask": 95, "game": 49, "points": 1.0, "plies": 70}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 49, "points": 1.0, "plies": 72}
+{"config": "B (all)", "mask": 127, "game": 50, "points": 1.0, "plies": 115}
+{"config": "plain (0)", "mask": 0, "game": 50, "points": 1.0, "plies": 149}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 50, "points": 1.0, "plies": 85}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 50, "points": 1.0, "plies": 113}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 50, "points": 1.0, "plies": 119}
+{"config": "B minus correction history", "mask": 119, "game": 50, "points": 1.0, "plies": 57}
+{"config": "B minus ProbCut", "mask": 111, "game": 50, "points": 1.0, "plies": 113}
+{"config": "B minus deeper pruning", "mask": 95, "game": 50, "points": 1.0, "plies": 103}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 50, "points": 1.0, "plies": 151}
+{"config": "B (all)", "mask": 127, "game": 51, "points": 1.0, "plies": 98}
+{"config": "plain (0)", "mask": 0, "game": 51, "points": 1.0, "plies": 66}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 51, "points": 1.0, "plies": 168}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 51, "points": 1.0, "plies": 94}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 51, "points": 0.0, "plies": 113}
+{"config": "B minus correction history", "mask": 119, "game": 51, "points": 1.0, "plies": 110}
+{"config": "B minus ProbCut", "mask": 111, "game": 51, "points": 1.0, "plies": 202}
+{"config": "B minus deeper pruning", "mask": 95, "game": 51, "points": 1.0, "plies": 160}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 51, "points": 1.0, "plies": 86}
+{"config": "B (all)", "mask": 127, "game": 52, "points": 1.0, "plies": 63}
+{"config": "plain (0)", "mask": 0, "game": 52, "points": 1.0, "plies": 137}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 52, "points": 1.0, "plies": 203}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 52, "points": 1.0, "plies": 45}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 52, "points": 1.0, "plies": 89}
+{"config": "B minus correction history", "mask": 119, "game": 52, "points": 0.0, "plies": 202}
+{"config": "B minus ProbCut", "mask": 111, "game": 52, "points": 1.0, "plies": 103}
+{"config": "B minus deeper pruning", "mask": 95, "game": 52, "points": 1.0, "plies": 95}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 52, "points": 0.5, "plies": 208}
+{"config": "B (all)", "mask": 127, "game": 53, "points": 0.0, "plies": 135}
+{"config": "plain (0)", "mask": 0, "game": 53, "points": 1.0, "plies": 106}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 53, "points": 1.0, "plies": 68}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 53, "points": 0.0, "plies": 135}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 53, "points": 0.0, "plies": 101}
+{"config": "B minus correction history", "mask": 119, "game": 53, "points": 0.5, "plies": 104}
+{"config": "B minus ProbCut", "mask": 111, "game": 53, "points": 1.0, "plies": 100}
+{"config": "B minus deeper pruning", "mask": 95, "game": 53, "points": 0.0, "plies": 223}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 53, "points": 1.0, "plies": 160}
+{"config": "B (all)", "mask": 127, "game": 54, "points": 1.0, "plies": 223}
+{"config": "plain (0)", "mask": 0, "game": 54, "points": 0.5, "plies": 203}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 54, "points": 1.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 54, "points": 0.5, "plies": 199}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 54, "points": 1.0, "plies": 81}
+{"config": "B minus correction history", "mask": 119, "game": 54, "points": 1.0, "plies": 109}
+{"config": "B minus ProbCut", "mask": 111, "game": 54, "points": 1.0, "plies": 145}
+{"config": "B minus deeper pruning", "mask": 95, "game": 54, "points": 1.0, "plies": 63}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 54, "points": 0.5, "plies": 197}
+{"config": "B (all)", "mask": 127, "game": 55, "points": 0.0, "plies": 73}
+{"config": "plain (0)", "mask": 0, "game": 55, "points": 1.0, "plies": 76}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 55, "points": 0.5, "plies": 126}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 55, "points": 1.0, "plies": 60}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 55, "points": 1.0, "plies": 96}
+{"config": "B minus correction history", "mask": 119, "game": 55, "points": 1.0, "plies": 82}
+{"config": "B minus ProbCut", "mask": 111, "game": 55, "points": 0.0, "plies": 115}
+{"config": "B minus deeper pruning", "mask": 95, "game": 55, "points": 0.0, "plies": 77}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 55, "points": 0.0, "plies": 77}
+{"config": "B (all)", "mask": 127, "game": 56, "points": 1.0, "plies": 95}
+{"config": "plain (0)", "mask": 0, "game": 56, "points": 1.0, "plies": 67}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 56, "points": 1.0, "plies": 65}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 56, "points": 1.0, "plies": 81}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 56, "points": 1.0, "plies": 69}
+{"config": "B minus correction history", "mask": 119, "game": 56, "points": 1.0, "plies": 71}
+{"config": "B minus ProbCut", "mask": 111, "game": 56, "points": 1.0, "plies": 71}
+{"config": "B minus deeper pruning", "mask": 95, "game": 56, "points": 1.0, "plies": 75}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 56, "points": 1.0, "plies": 61}
+{"config": "B (all)", "mask": 127, "game": 57, "points": 1.0, "plies": 68}
+{"config": "plain (0)", "mask": 0, "game": 57, "points": 1.0, "plies": 76}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 57, "points": 1.0, "plies": 36}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 57, "points": 1.0, "plies": 168}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 57, "points": 1.0, "plies": 158}
+{"config": "B minus correction history", "mask": 119, "game": 57, "points": 1.0, "plies": 76}
+{"config": "B minus ProbCut", "mask": 111, "game": 57, "points": 0.0, "plies": 159}
+{"config": "B minus deeper pruning", "mask": 95, "game": 57, "points": 1.0, "plies": 90}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 57, "points": 1.0, "plies": 82}
+{"config": "B (all)", "mask": 127, "game": 58, "points": 1.0, "plies": 75}
+{"config": "plain (0)", "mask": 0, "game": 58, "points": 1.0, "plies": 127}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 58, "points": 0.0, "plies": 102}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 58, "points": 1.0, "plies": 69}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 58, "points": 0.0, "plies": 60}
+{"config": "B minus correction history", "mask": 119, "game": 58, "points": 0.0, "plies": 110}
+{"config": "B minus ProbCut", "mask": 111, "game": 58, "points": 1.0, "plies": 113}
+{"config": "B minus deeper pruning", "mask": 95, "game": 58, "points": 1.0, "plies": 93}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 58, "points": 0.0, "plies": 100}
+{"config": "B (all)", "mask": 127, "game": 59, "points": 0.0, "plies": 191}
+{"config": "plain (0)", "mask": 0, "game": 59, "points": 1.0, "plies": 124}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 59, "points": 1.0, "plies": 94}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 59, "points": 0.0, "plies": 65}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 59, "points": 1.0, "plies": 94}
+{"config": "B minus correction history", "mask": 119, "game": 59, "points": 1.0, "plies": 78}
+{"config": "B minus ProbCut", "mask": 111, "game": 59, "points": 1.0, "plies": 108}
+{"config": "B minus deeper pruning", "mask": 95, "game": 59, "points": 1.0, "plies": 88}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 59, "points": 0.5, "plies": 72}
+{"config": "B (all)", "mask": 127, "game": 60, "points": 1.0, "plies": 93}
+{"config": "plain (0)", "mask": 0, "game": 60, "points": 1.0, "plies": 213}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 60, "points": 1.0, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 60, "points": 1.0, "plies": 117}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 60, "points": 1.0, "plies": 81}
+{"config": "B minus correction history", "mask": 119, "game": 60, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 60, "points": 1.0, "plies": 71}
+{"config": "B minus deeper pruning", "mask": 95, "game": 60, "points": 1.0, "plies": 65}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 60, "points": 0.5, "plies": 142}
+{"config": "B (all)", "mask": 127, "game": 61, "points": 0.5, "plies": 224}
+{"config": "plain (0)", "mask": 0, "game": 61, "points": 0.5, "plies": 118}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 61, "points": 0.5, "plies": 116}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 61, "points": 0.0, "plies": 195}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 61, "points": 1.0, "plies": 108}
+{"config": "B minus correction history", "mask": 119, "game": 61, "points": 1.0, "plies": 80}
+{"config": "B minus ProbCut", "mask": 111, "game": 61, "points": 1.0, "plies": 138}
+{"config": "B minus deeper pruning", "mask": 95, "game": 61, "points": 1.0, "plies": 176}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 61, "points": 0.0, "plies": 137}
+{"config": "B (all)", "mask": 127, "game": 62, "points": 1.0, "plies": 167}
+{"config": "plain (0)", "mask": 0, "game": 62, "points": 0.0, "plies": 128}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 62, "points": 1.0, "plies": 89}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 62, "points": 1.0, "plies": 131}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 62, "points": 1.0, "plies": 149}
+{"config": "B minus correction history", "mask": 119, "game": 62, "points": 1.0, "plies": 77}
+{"config": "B minus ProbCut", "mask": 111, "game": 62, "points": 1.0, "plies": 91}
+{"config": "B minus deeper pruning", "mask": 95, "game": 62, "points": 1.0, "plies": 117}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 62, "points": 1.0, "plies": 87}
+{"config": "B (all)", "mask": 127, "game": 63, "points": 1.0, "plies": 92}
+{"config": "plain (0)", "mask": 0, "game": 63, "points": 1.0, "plies": 84}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 63, "points": 1.0, "plies": 92}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 63, "points": 0.0, "plies": 183}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 63, "points": 0.0, "plies": 107}
+{"config": "B minus correction history", "mask": 119, "game": 63, "points": 0.0, "plies": 111}
+{"config": "B minus ProbCut", "mask": 111, "game": 63, "points": 1.0, "plies": 110}
+{"config": "B minus deeper pruning", "mask": 95, "game": 63, "points": 1.0, "plies": 70}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 63, "points": 0.0, "plies": 133}
+{"config": "B (all)", "mask": 127, "game": 64, "points": 0.5, "plies": 165}
+{"config": "plain (0)", "mask": 0, "game": 64, "points": 0.5, "plies": 123}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 64, "points": 1.0, "plies": 43}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 64, "points": 1.0, "plies": 55}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 64, "points": 1.0, "plies": 105}
+{"config": "B minus correction history", "mask": 119, "game": 64, "points": 1.0, "plies": 77}
+{"config": "B minus ProbCut", "mask": 111, "game": 64, "points": 1.0, "plies": 79}
+{"config": "B minus deeper pruning", "mask": 95, "game": 64, "points": 1.0, "plies": 137}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 64, "points": 1.0, "plies": 63}
+{"config": "B (all)", "mask": 127, "game": 65, "points": 1.0, "plies": 90}
+{"config": "plain (0)", "mask": 0, "game": 65, "points": 0.0, "plies": 53}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 65, "points": 1.0, "plies": 36}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 65, "points": 1.0, "plies": 218}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 65, "points": 1.0, "plies": 58}
+{"config": "B minus correction history", "mask": 119, "game": 65, "points": 1.0, "plies": 126}
+{"config": "B minus ProbCut", "mask": 111, "game": 65, "points": 1.0, "plies": 132}
+{"config": "B minus deeper pruning", "mask": 95, "game": 65, "points": 0.0, "plies": 57}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 65, "points": 0.5, "plies": 96}
+{"config": "B (all)", "mask": 127, "game": 66, "points": 1.0, "plies": 57}
+{"config": "plain (0)", "mask": 0, "game": 66, "points": 0.5, "plies": 147}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 66, "points": 1.0, "plies": 111}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 66, "points": 1.0, "plies": 85}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 66, "points": 1.0, "plies": 245}
+{"config": "B minus correction history", "mask": 119, "game": 66, "points": 0.0, "plies": 112}
+{"config": "B minus ProbCut", "mask": 111, "game": 66, "points": 1.0, "plies": 83}
+{"config": "B minus deeper pruning", "mask": 95, "game": 66, "points": 1.0, "plies": 93}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 66, "points": 1.0, "plies": 91}
+{"config": "B (all)", "mask": 127, "game": 67, "points": 1.0, "plies": 78}
+{"config": "plain (0)", "mask": 0, "game": 67, "points": 1.0, "plies": 66}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 67, "points": 1.0, "plies": 70}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 67, "points": 0.0, "plies": 33}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 67, "points": 1.0, "plies": 92}
+{"config": "B minus correction history", "mask": 119, "game": 67, "points": 1.0, "plies": 88}
+{"config": "B minus ProbCut", "mask": 111, "game": 67, "points": 0.0, "plies": 187}
+{"config": "B minus deeper pruning", "mask": 95, "game": 67, "points": 1.0, "plies": 116}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 67, "points": 1.0, "plies": 94}
+{"config": "B (all)", "mask": 127, "game": 68, "points": 1.0, "plies": 135}
+{"config": "plain (0)", "mask": 0, "game": 68, "points": 1.0, "plies": 103}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 68, "points": 1.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 68, "points": 1.0, "plies": 67}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 68, "points": 0.0, "plies": 122}
+{"config": "B minus correction history", "mask": 119, "game": 68, "points": 1.0, "plies": 97}
+{"config": "B minus ProbCut", "mask": 111, "game": 68, "points": 1.0, "plies": 93}
+{"config": "B minus deeper pruning", "mask": 95, "game": 68, "points": 1.0, "plies": 71}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 68, "points": 0.0, "plies": 150}
+{"config": "B (all)", "mask": 127, "game": 69, "points": 1.0, "plies": 60}
+{"config": "plain (0)", "mask": 0, "game": 69, "points": 0.0, "plies": 81}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 69, "points": 1.0, "plies": 100}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 69, "points": 1.0, "plies": 80}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 69, "points": 1.0, "plies": 156}
+{"config": "B minus correction history", "mask": 119, "game": 69, "points": 1.0, "plies": 116}
+{"config": "B minus ProbCut", "mask": 111, "game": 69, "points": 1.0, "plies": 74}
+{"config": "B minus deeper pruning", "mask": 95, "game": 69, "points": 0.0, "plies": 33}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 69, "points": 1.0, "plies": 80}
+{"config": "B (all)", "mask": 127, "game": 70, "points": 1.0, "plies": 65}
+{"config": "plain (0)", "mask": 0, "game": 70, "points": 0.5, "plies": 305}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 70, "points": 0.5, "plies": 125}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 70, "points": 1.0, "plies": 73}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 70, "points": 1.0, "plies": 61}
+{"config": "B minus correction history", "mask": 119, "game": 70, "points": 1.0, "plies": 81}
+{"config": "B minus ProbCut", "mask": 111, "game": 70, "points": 1.0, "plies": 117}
+{"config": "B minus deeper pruning", "mask": 95, "game": 70, "points": 1.0, "plies": 151}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 70, "points": 0.5, "plies": 147}
+{"config": "B (all)", "mask": 127, "game": 71, "points": 1.0, "plies": 94}
+{"config": "plain (0)", "mask": 0, "game": 71, "points": 1.0, "plies": 74}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 71, "points": 1.0, "plies": 104}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 71, "points": 0.0, "plies": 67}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 71, "points": 1.0, "plies": 80}
+{"config": "B minus correction history", "mask": 119, "game": 71, "points": 1.0, "plies": 152}
+{"config": "B minus ProbCut", "mask": 111, "game": 71, "points": 1.0, "plies": 52}
+{"config": "B minus deeper pruning", "mask": 95, "game": 71, "points": 1.0, "plies": 72}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 71, "points": 0.0, "plies": 139}
+{"config": "B (all)", "mask": 127, "game": 72, "points": 1.0, "plies": 81}
+{"config": "plain (0)", "mask": 0, "game": 72, "points": 0.5, "plies": 306}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 72, "points": 1.0, "plies": 47}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 72, "points": 1.0, "plies": 101}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 72, "points": 1.0, "plies": 81}
+{"config": "B minus correction history", "mask": 119, "game": 72, "points": 1.0, "plies": 133}
+{"config": "B minus ProbCut", "mask": 111, "game": 72, "points": 1.0, "plies": 83}
+{"config": "B minus deeper pruning", "mask": 95, "game": 72, "points": 1.0, "plies": 71}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 72, "points": 1.0, "plies": 131}
+{"config": "B (all)", "mask": 127, "game": 73, "points": 1.0, "plies": 106}
+{"config": "plain (0)", "mask": 0, "game": 73, "points": 1.0, "plies": 170}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 73, "points": 0.0, "plies": 49}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 73, "points": 1.0, "plies": 140}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 73, "points": 1.0, "plies": 38}
+{"config": "B minus correction history", "mask": 119, "game": 73, "points": 0.0, "plies": 67}
+{"config": "B minus ProbCut", "mask": 111, "game": 73, "points": 1.0, "plies": 66}
+{"config": "B minus deeper pruning", "mask": 95, "game": 73, "points": 0.0, "plies": 199}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 73, "points": 1.0, "plies": 106}
+{"config": "B (all)", "mask": 127, "game": 74, "points": 1.0, "plies": 79}
+{"config": "plain (0)", "mask": 0, "game": 74, "points": 1.0, "plies": 57}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 74, "points": 1.0, "plies": 133}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 74, "points": 0.0, "plies": 94}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 74, "points": 1.0, "plies": 47}
+{"config": "B minus correction history", "mask": 119, "game": 74, "points": 0.5, "plies": 145}
+{"config": "B minus ProbCut", "mask": 111, "game": 74, "points": 1.0, "plies": 121}
+{"config": "B minus deeper pruning", "mask": 95, "game": 74, "points": 1.0, "plies": 79}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 74, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 75, "points": 1.0, "plies": 92}
+{"config": "plain (0)", "mask": 0, "game": 75, "points": 0.5, "plies": 254}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 75, "points": 1.0, "plies": 80}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 75, "points": 1.0, "plies": 100}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 75, "points": 0.0, "plies": 169}
+{"config": "B minus correction history", "mask": 119, "game": 75, "points": 1.0, "plies": 64}
+{"config": "B minus ProbCut", "mask": 111, "game": 75, "points": 0.5, "plies": 98}
+{"config": "B minus deeper pruning", "mask": 95, "game": 75, "points": 0.0, "plies": 173}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 75, "points": 1.0, "plies": 116}
+{"config": "B (all)", "mask": 127, "game": 76, "points": 1.0, "plies": 83}
+{"config": "plain (0)", "mask": 0, "game": 76, "points": 1.0, "plies": 103}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 76, "points": 0.5, "plies": 347}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 76, "points": 0.5, "plies": 375}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 76, "points": 1.0, "plies": 127}
+{"config": "B minus correction history", "mask": 119, "game": 76, "points": 0.5, "plies": 147}
+{"config": "B minus ProbCut", "mask": 111, "game": 76, "points": 0.5, "plies": 151}
+{"config": "B minus deeper pruning", "mask": 95, "game": 76, "points": 1.0, "plies": 85}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 76, "points": 1.0, "plies": 137}
+{"config": "B (all)", "mask": 127, "game": 77, "points": 0.0, "plies": 91}
+{"config": "plain (0)", "mask": 0, "game": 77, "points": 1.0, "plies": 112}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 77, "points": 1.0, "plies": 172}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 77, "points": 0.5, "plies": 140}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 77, "points": 0.5, "plies": 98}
+{"config": "B minus correction history", "mask": 119, "game": 77, "points": 1.0, "plies": 68}
+{"config": "B minus ProbCut", "mask": 111, "game": 77, "points": 1.0, "plies": 74}
+{"config": "B minus deeper pruning", "mask": 95, "game": 77, "points": 1.0, "plies": 58}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 77, "points": 1.0, "plies": 62}
+{"config": "B (all)", "mask": 127, "game": 78, "points": 1.0, "plies": 57}
+{"config": "plain (0)", "mask": 0, "game": 78, "points": 1.0, "plies": 79}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 78, "points": 0.5, "plies": 167}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 78, "points": 1.0, "plies": 111}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 78, "points": 1.0, "plies": 101}
+{"config": "B minus correction history", "mask": 119, "game": 78, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 78, "points": 1.0, "plies": 87}
+{"config": "B minus deeper pruning", "mask": 95, "game": 78, "points": 1.0, "plies": 61}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 78, "points": 1.0, "plies": 111}
+{"config": "B (all)", "mask": 127, "game": 79, "points": 1.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 79, "points": 1.0, "plies": 78}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 79, "points": 0.5, "plies": 253}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 79, "points": 1.0, "plies": 114}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 79, "points": 0.0, "plies": 179}
+{"config": "B minus correction history", "mask": 119, "game": 79, "points": 1.0, "plies": 120}
+{"config": "B minus ProbCut", "mask": 111, "game": 79, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 79, "points": 1.0, "plies": 106}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 79, "points": 1.0, "plies": 94}
+{"config": "B (all)", "mask": 127, "game": 80, "points": 0.0, "plies": 128}
+{"config": "plain (0)", "mask": 0, "game": 80, "points": 1.0, "plies": 115}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 80, "points": 0.0, "plies": 196}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 80, "points": 1.0, "plies": 147}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 80, "points": 1.0, "plies": 57}
+{"config": "B minus correction history", "mask": 119, "game": 80, "points": 0.5, "plies": 103}
+{"config": "B minus ProbCut", "mask": 111, "game": 80, "points": 1.0, "plies": 83}
+{"config": "B minus deeper pruning", "mask": 95, "game": 80, "points": 1.0, "plies": 87}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 80, "points": 1.0, "plies": 63}
+{"config": "B (all)", "mask": 127, "game": 81, "points": 1.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 81, "points": 1.0, "plies": 146}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 81, "points": 1.0, "plies": 96}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 81, "points": 0.5, "plies": 76}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 81, "points": 0.5, "plies": 151}
+{"config": "B minus correction history", "mask": 119, "game": 81, "points": 1.0, "plies": 74}
+{"config": "B minus ProbCut", "mask": 111, "game": 81, "points": 1.0, "plies": 68}
+{"config": "B minus deeper pruning", "mask": 95, "game": 81, "points": 1.0, "plies": 88}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 81, "points": 1.0, "plies": 86}
+{"config": "B (all)", "mask": 127, "game": 82, "points": 1.0, "plies": 121}
+{"config": "plain (0)", "mask": 0, "game": 82, "points": 0.5, "plies": 82}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 82, "points": 0.5, "plies": 129}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 82, "points": 1.0, "plies": 129}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 82, "points": 1.0, "plies": 83}
+{"config": "B minus correction history", "mask": 119, "game": 82, "points": 1.0, "plies": 173}
+{"config": "B minus ProbCut", "mask": 111, "game": 82, "points": 1.0, "plies": 121}
+{"config": "B minus deeper pruning", "mask": 95, "game": 82, "points": 0.0, "plies": 68}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 82, "points": 0.0, "plies": 60}
+{"config": "B (all)", "mask": 127, "game": 83, "points": 1.0, "plies": 160}
+{"config": "plain (0)", "mask": 0, "game": 83, "points": 0.5, "plies": 124}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 83, "points": 0.0, "plies": 71}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 83, "points": 1.0, "plies": 72}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 83, "points": 1.0, "plies": 100}
+{"config": "B minus correction history", "mask": 119, "game": 83, "points": 0.0, "plies": 151}
+{"config": "B minus ProbCut", "mask": 111, "game": 83, "points": 1.0, "plies": 92}
+{"config": "B minus deeper pruning", "mask": 95, "game": 83, "points": 1.0, "plies": 112}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 83, "points": 1.0, "plies": 128}
+{"config": "B (all)", "mask": 127, "game": 84, "points": 1.0, "plies": 111}
+{"config": "plain (0)", "mask": 0, "game": 84, "points": 1.0, "plies": 103}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 84, "points": 1.0, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 84, "points": 1.0, "plies": 65}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 84, "points": 0.5, "plies": 231}
+{"config": "B minus correction history", "mask": 119, "game": 84, "points": 1.0, "plies": 69}
+{"config": "B minus ProbCut", "mask": 111, "game": 84, "points": 1.0, "plies": 69}
+{"config": "B minus deeper pruning", "mask": 95, "game": 84, "points": 1.0, "plies": 91}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 84, "points": 1.0, "plies": 93}
+{"config": "B (all)", "mask": 127, "game": 85, "points": 1.0, "plies": 108}
+{"config": "plain (0)", "mask": 0, "game": 85, "points": 1.0, "plies": 98}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 85, "points": 0.0, "plies": 115}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 85, "points": 0.0, "plies": 67}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 85, "points": 1.0, "plies": 54}
+{"config": "B minus correction history", "mask": 119, "game": 85, "points": 0.5, "plies": 90}
+{"config": "B minus ProbCut", "mask": 111, "game": 85, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 85, "points": 1.0, "plies": 78}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 85, "points": 1.0, "plies": 138}
+{"config": "B (all)", "mask": 127, "game": 86, "points": 0.0, "plies": 290}
+{"config": "plain (0)", "mask": 0, "game": 86, "points": 1.0, "plies": 51}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 86, "points": 1.0, "plies": 115}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 86, "points": 1.0, "plies": 95}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 86, "points": 0.0, "plies": 80}
+{"config": "B minus correction history", "mask": 119, "game": 86, "points": 1.0, "plies": 77}
+{"config": "B minus ProbCut", "mask": 111, "game": 86, "points": 0.0, "plies": 270}
+{"config": "B minus deeper pruning", "mask": 95, "game": 86, "points": 0.5, "plies": 367}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 86, "points": 1.0, "plies": 133}
+{"config": "B (all)", "mask": 127, "game": 87, "points": 0.0, "plies": 159}
+{"config": "plain (0)", "mask": 0, "game": 87, "points": 1.0, "plies": 80}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 87, "points": 1.0, "plies": 106}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 87, "points": 1.0, "plies": 90}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 87, "points": 1.0, "plies": 74}
+{"config": "B minus correction history", "mask": 119, "game": 87, "points": 1.0, "plies": 204}
+{"config": "B minus ProbCut", "mask": 111, "game": 87, "points": 1.0, "plies": 70}
+{"config": "B minus deeper pruning", "mask": 95, "game": 87, "points": 1.0, "plies": 226}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 87, "points": 0.5, "plies": 342}
+{"config": "B (all)", "mask": 127, "game": 88, "points": 0.5, "plies": 185}
+{"config": "plain (0)", "mask": 0, "game": 88, "points": 1.0, "plies": 43}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 88, "points": 1.0, "plies": 89}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 88, "points": 1.0, "plies": 47}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 88, "points": 1.0, "plies": 125}
+{"config": "B minus correction history", "mask": 119, "game": 88, "points": 1.0, "plies": 111}
+{"config": "B minus ProbCut", "mask": 111, "game": 88, "points": 0.5, "plies": 324}
+{"config": "B minus deeper pruning", "mask": 95, "game": 88, "points": 1.0, "plies": 53}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 88, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 89, "points": 1.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 89, "points": 1.0, "plies": 276}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 89, "points": 1.0, "plies": 60}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 89, "points": 0.5, "plies": 102}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 89, "points": 1.0, "plies": 88}
+{"config": "B minus correction history", "mask": 119, "game": 89, "points": 1.0, "plies": 86}
+{"config": "B minus ProbCut", "mask": 111, "game": 89, "points": 0.5, "plies": 196}
+{"config": "B minus deeper pruning", "mask": 95, "game": 89, "points": 1.0, "plies": 48}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 89, "points": 1.0, "plies": 74}
+{"config": "B (all)", "mask": 127, "game": 90, "points": 1.0, "plies": 97}
+{"config": "plain (0)", "mask": 0, "game": 90, "points": 1.0, "plies": 87}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 90, "points": 0.5, "plies": 177}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 90, "points": 1.0, "plies": 71}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 90, "points": 1.0, "plies": 129}
+{"config": "B minus correction history", "mask": 119, "game": 90, "points": 1.0, "plies": 119}
+{"config": "B minus ProbCut", "mask": 111, "game": 90, "points": 0.5, "plies": 127}
+{"config": "B minus deeper pruning", "mask": 95, "game": 90, "points": 1.0, "plies": 65}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 90, "points": 0.5, "plies": 157}
+{"config": "B (all)", "mask": 127, "game": 91, "points": 1.0, "plies": 92}
+{"config": "plain (0)", "mask": 0, "game": 91, "points": 1.0, "plies": 86}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 91, "points": 1.0, "plies": 192}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 91, "points": 0.5, "plies": 44}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 91, "points": 1.0, "plies": 116}
+{"config": "B minus correction history", "mask": 119, "game": 91, "points": 1.0, "plies": 130}
+{"config": "B minus ProbCut", "mask": 111, "game": 91, "points": 0.0, "plies": 111}
+{"config": "B minus deeper pruning", "mask": 95, "game": 91, "points": 1.0, "plies": 122}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 91, "points": 1.0, "plies": 70}
+{"config": "B (all)", "mask": 127, "game": 92, "points": 1.0, "plies": 89}
+{"config": "plain (0)", "mask": 0, "game": 92, "points": 1.0, "plies": 63}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 92, "points": 1.0, "plies": 89}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 92, "points": 1.0, "plies": 121}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 92, "points": 1.0, "plies": 81}
+{"config": "B minus correction history", "mask": 119, "game": 92, "points": 1.0, "plies": 105}
+{"config": "B minus ProbCut", "mask": 111, "game": 92, "points": 1.0, "plies": 61}
+{"config": "B minus deeper pruning", "mask": 95, "game": 92, "points": 1.0, "plies": 85}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 92, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 93, "points": 1.0, "plies": 106}
+{"config": "plain (0)", "mask": 0, "game": 93, "points": 0.0, "plies": 91}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 93, "points": 0.5, "plies": 58}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 93, "points": 0.0, "plies": 103}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 93, "points": 0.5, "plies": 72}
+{"config": "B minus correction history", "mask": 119, "game": 93, "points": 0.5, "plies": 116}
+{"config": "B minus ProbCut", "mask": 111, "game": 93, "points": 0.5, "plies": 178}
+{"config": "B minus deeper pruning", "mask": 95, "game": 93, "points": 1.0, "plies": 130}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 93, "points": 0.0, "plies": 81}
+{"config": "B (all)", "mask": 127, "game": 94, "points": 1.0, "plies": 63}
+{"config": "plain (0)", "mask": 0, "game": 94, "points": 1.0, "plies": 121}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 94, "points": 1.0, "plies": 91}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 94, "points": 1.0, "plies": 87}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 94, "points": 1.0, "plies": 175}
+{"config": "B minus correction history", "mask": 119, "game": 94, "points": 1.0, "plies": 97}
+{"config": "B minus ProbCut", "mask": 111, "game": 94, "points": 1.0, "plies": 107}
+{"config": "B minus deeper pruning", "mask": 95, "game": 94, "points": 0.0, "plies": 112}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 94, "points": 1.0, "plies": 73}
+{"config": "B (all)", "mask": 127, "game": 95, "points": 1.0, "plies": 88}
+{"config": "plain (0)", "mask": 0, "game": 95, "points": 0.5, "plies": 133}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 95, "points": 1.0, "plies": 86}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 95, "points": 0.5, "plies": 230}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 95, "points": 1.0, "plies": 186}
+{"config": "B minus correction history", "mask": 119, "game": 95, "points": 0.0, "plies": 63}
+{"config": "B minus ProbCut", "mask": 111, "game": 95, "points": 0.0, "plies": 141}
+{"config": "B minus deeper pruning", "mask": 95, "game": 95, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 95, "points": 1.0, "plies": 116}
+{"config": "B (all)", "mask": 127, "game": 96, "points": 0.5, "plies": 65}
+{"config": "plain (0)", "mask": 0, "game": 96, "points": 0.0, "plies": 192}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 96, "points": 1.0, "plies": 71}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 96, "points": 1.0, "plies": 83}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 96, "points": 1.0, "plies": 129}
+{"config": "B minus correction history", "mask": 119, "game": 96, "points": 1.0, "plies": 153}
+{"config": "B minus ProbCut", "mask": 111, "game": 96, "points": 0.0, "plies": 82}
+{"config": "B minus deeper pruning", "mask": 95, "game": 96, "points": 0.5, "plies": 91}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 96, "points": 1.0, "plies": 213}
+{"config": "B (all)", "mask": 127, "game": 97, "points": 0.5, "plies": 148}
+{"config": "plain (0)", "mask": 0, "game": 97, "points": 0.5, "plies": 98}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 97, "points": 0.5, "plies": 210}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 97, "points": 1.0, "plies": 54}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 97, "points": 1.0, "plies": 58}
+{"config": "B minus correction history", "mask": 119, "game": 97, "points": 1.0, "plies": 36}
+{"config": "B minus ProbCut", "mask": 111, "game": 97, "points": 1.0, "plies": 78}
+{"config": "B minus deeper pruning", "mask": 95, "game": 97, "points": 1.0, "plies": 154}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 97, "points": 0.0, "plies": 97}
+{"config": "B (all)", "mask": 127, "game": 98, "points": 1.0, "plies": 171}
+{"config": "plain (0)", "mask": 0, "game": 98, "points": 1.0, "plies": 107}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 98, "points": 1.0, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 98, "points": 0.0, "plies": 142}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 98, "points": 1.0, "plies": 121}
+{"config": "B minus correction history", "mask": 119, "game": 98, "points": 1.0, "plies": 59}
+{"config": "B minus ProbCut", "mask": 111, "game": 98, "points": 1.0, "plies": 67}
+{"config": "B minus deeper pruning", "mask": 95, "game": 98, "points": 0.0, "plies": 94}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 98, "points": 0.5, "plies": 135}
+{"config": "B (all)", "mask": 127, "game": 99, "points": 1.0, "plies": 142}
+{"config": "plain (0)", "mask": 0, "game": 99, "points": 0.0, "plies": 117}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 99, "points": 0.5, "plies": 102}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 99, "points": 0.5, "plies": 140}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 99, "points": 1.0, "plies": 74}
+{"config": "B minus correction history", "mask": 119, "game": 99, "points": 0.0, "plies": 93}
+{"config": "B minus ProbCut", "mask": 111, "game": 99, "points": 1.0, "plies": 68}
+{"config": "B minus deeper pruning", "mask": 95, "game": 99, "points": 0.0, "plies": 131}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 99, "points": 0.0, "plies": 229}
+{"config": "B (all)", "mask": 127, "game": 100, "points": 1.0, "plies": 75}
+{"config": "plain (0)", "mask": 0, "game": 100, "points": 1.0, "plies": 111}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 100, "points": 1.0, "plies": 107}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 100, "points": 0.5, "plies": 128}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 100, "points": 1.0, "plies": 153}
+{"config": "B minus correction history", "mask": 119, "game": 100, "points": 1.0, "plies": 101}
+{"config": "B minus ProbCut", "mask": 111, "game": 100, "points": 0.5, "plies": 91}
+{"config": "B minus deeper pruning", "mask": 95, "game": 100, "points": 1.0, "plies": 75}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 100, "points": 1.0, "plies": 117}
+{"config": "B (all)", "mask": 127, "game": 101, "points": 1.0, "plies": 62}
+{"config": "plain (0)", "mask": 0, "game": 101, "points": 1.0, "plies": 66}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 101, "points": 1.0, "plies": 284}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 101, "points": 1.0, "plies": 62}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 101, "points": 1.0, "plies": 112}
+{"config": "B minus correction history", "mask": 119, "game": 101, "points": 1.0, "plies": 98}
+{"config": "B minus ProbCut", "mask": 111, "game": 101, "points": 1.0, "plies": 100}
+{"config": "B minus deeper pruning", "mask": 95, "game": 101, "points": 1.0, "plies": 92}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 101, "points": 1.0, "plies": 56}
+{"config": "B (all)", "mask": 127, "game": 102, "points": 0.0, "plies": 118}
+{"config": "plain (0)", "mask": 0, "game": 102, "points": 0.0, "plies": 76}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 102, "points": 0.0, "plies": 122}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 102, "points": 1.0, "plies": 143}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 102, "points": 1.0, "plies": 109}
+{"config": "B minus correction history", "mask": 119, "game": 102, "points": 1.0, "plies": 117}
+{"config": "B minus ProbCut", "mask": 111, "game": 102, "points": 0.0, "plies": 88}
+{"config": "B minus deeper pruning", "mask": 95, "game": 102, "points": 1.0, "plies": 101}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 102, "points": 0.0, "plies": 128}
+{"config": "B (all)", "mask": 127, "game": 103, "points": 0.0, "plies": 163}
+{"config": "plain (0)", "mask": 0, "game": 103, "points": 0.5, "plies": 152}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 103, "points": 0.0, "plies": 61}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 103, "points": 0.5, "plies": 220}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 103, "points": 1.0, "plies": 112}
+{"config": "B minus correction history", "mask": 119, "game": 103, "points": 0.5, "plies": 182}
+{"config": "B minus ProbCut", "mask": 111, "game": 103, "points": 1.0, "plies": 94}
+{"config": "B minus deeper pruning", "mask": 95, "game": 103, "points": 1.0, "plies": 150}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 103, "points": 1.0, "plies": 80}
+{"config": "B (all)", "mask": 127, "game": 104, "points": 0.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 104, "points": 1.0, "plies": 59}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 104, "points": 1.0, "plies": 89}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 104, "points": 1.0, "plies": 89}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 104, "points": 0.5, "plies": 151}
+{"config": "B minus correction history", "mask": 119, "game": 104, "points": 1.0, "plies": 49}
+{"config": "B minus ProbCut", "mask": 111, "game": 104, "points": 0.0, "plies": 122}
+{"config": "B minus deeper pruning", "mask": 95, "game": 104, "points": 1.0, "plies": 63}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 104, "points": 1.0, "plies": 65}
+{"config": "B (all)", "mask": 127, "game": 105, "points": 0.0, "plies": 103}
+{"config": "plain (0)", "mask": 0, "game": 105, "points": 1.0, "plies": 108}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 105, "points": 1.0, "plies": 74}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 105, "points": 1.0, "plies": 60}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 105, "points": 1.0, "plies": 78}
+{"config": "B minus correction history", "mask": 119, "game": 105, "points": 0.0, "plies": 137}
+{"config": "B minus ProbCut", "mask": 111, "game": 105, "points": 0.5, "plies": 208}
+{"config": "B minus deeper pruning", "mask": 95, "game": 105, "points": 1.0, "plies": 96}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 105, "points": 1.0, "plies": 56}
+{"config": "B (all)", "mask": 127, "game": 106, "points": 1.0, "plies": 109}
+{"config": "plain (0)", "mask": 0, "game": 106, "points": 0.5, "plies": 95}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 106, "points": 1.0, "plies": 67}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 106, "points": 1.0, "plies": 103}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 106, "points": 1.0, "plies": 215}
+{"config": "B minus correction history", "mask": 119, "game": 106, "points": 1.0, "plies": 107}
+{"config": "B minus ProbCut", "mask": 111, "game": 106, "points": 1.0, "plies": 37}
+{"config": "B minus deeper pruning", "mask": 95, "game": 106, "points": 1.0, "plies": 87}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 106, "points": 1.0, "plies": 115}
+{"config": "B (all)", "mask": 127, "game": 107, "points": 1.0, "plies": 142}
+{"config": "plain (0)", "mask": 0, "game": 107, "points": 1.0, "plies": 138}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 107, "points": 1.0, "plies": 94}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 107, "points": 0.0, "plies": 47}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 107, "points": 1.0, "plies": 102}
+{"config": "B minus correction history", "mask": 119, "game": 107, "points": 1.0, "plies": 172}
+{"config": "B minus ProbCut", "mask": 111, "game": 107, "points": 1.0, "plies": 96}
+{"config": "B minus deeper pruning", "mask": 95, "game": 107, "points": 1.0, "plies": 112}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 107, "points": 1.0, "plies": 138}
+{"config": "B (all)", "mask": 127, "game": 108, "points": 1.0, "plies": 111}
+{"config": "plain (0)", "mask": 0, "game": 108, "points": 1.0, "plies": 97}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 108, "points": 1.0, "plies": 115}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 108, "points": 0.0, "plies": 50}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 108, "points": 1.0, "plies": 47}
+{"config": "B minus correction history", "mask": 119, "game": 108, "points": 1.0, "plies": 125}
+{"config": "B minus ProbCut", "mask": 111, "game": 108, "points": 0.5, "plies": 61}
+{"config": "B minus deeper pruning", "mask": 95, "game": 108, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 108, "points": 1.0, "plies": 115}
+{"config": "B (all)", "mask": 127, "game": 109, "points": 1.0, "plies": 66}
+{"config": "plain (0)", "mask": 0, "game": 109, "points": 1.0, "plies": 86}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 109, "points": 1.0, "plies": 54}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 109, "points": 1.0, "plies": 48}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 109, "points": 1.0, "plies": 98}
+{"config": "B minus correction history", "mask": 119, "game": 109, "points": 1.0, "plies": 112}
+{"config": "B minus ProbCut", "mask": 111, "game": 109, "points": 1.0, "plies": 146}
+{"config": "B minus deeper pruning", "mask": 95, "game": 109, "points": 0.0, "plies": 63}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 109, "points": 1.0, "plies": 132}
+{"config": "B (all)", "mask": 127, "game": 110, "points": 1.0, "plies": 73}
+{"config": "plain (0)", "mask": 0, "game": 110, "points": 1.0, "plies": 101}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 110, "points": 1.0, "plies": 73}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 110, "points": 0.5, "plies": 270}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 110, "points": 1.0, "plies": 91}
+{"config": "B minus correction history", "mask": 119, "game": 110, "points": 1.0, "plies": 93}
+{"config": "B minus ProbCut", "mask": 111, "game": 110, "points": 1.0, "plies": 143}
+{"config": "B minus deeper pruning", "mask": 95, "game": 110, "points": 1.0, "plies": 91}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 110, "points": 1.0, "plies": 145}
+{"config": "B (all)", "mask": 127, "game": 111, "points": 1.0, "plies": 94}
+{"config": "plain (0)", "mask": 0, "game": 111, "points": 1.0, "plies": 84}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 111, "points": 0.0, "plies": 197}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 111, "points": 1.0, "plies": 78}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 111, "points": 1.0, "plies": 118}
+{"config": "B minus correction history", "mask": 119, "game": 111, "points": 1.0, "plies": 90}
+{"config": "B minus ProbCut", "mask": 111, "game": 111, "points": 1.0, "plies": 70}
+{"config": "B minus deeper pruning", "mask": 95, "game": 111, "points": 1.0, "plies": 64}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 111, "points": 0.0, "plies": 99}
+{"config": "B (all)", "mask": 127, "game": 112, "points": 0.5, "plies": 151}
+{"config": "plain (0)", "mask": 0, "game": 112, "points": 1.0, "plies": 65}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 112, "points": 1.0, "plies": 63}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 112, "points": 1.0, "plies": 91}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 112, "points": 1.0, "plies": 131}
+{"config": "B minus correction history", "mask": 119, "game": 112, "points": 1.0, "plies": 133}
+{"config": "B minus ProbCut", "mask": 111, "game": 112, "points": 1.0, "plies": 123}
+{"config": "B minus deeper pruning", "mask": 95, "game": 112, "points": 1.0, "plies": 69}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 112, "points": 1.0, "plies": 81}
+{"config": "B (all)", "mask": 127, "game": 113, "points": 1.0, "plies": 96}
+{"config": "plain (0)", "mask": 0, "game": 113, "points": 1.0, "plies": 130}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 113, "points": 1.0, "plies": 136}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 113, "points": 1.0, "plies": 68}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 113, "points": 1.0, "plies": 124}
+{"config": "B minus correction history", "mask": 119, "game": 113, "points": 1.0, "plies": 98}
+{"config": "B minus ProbCut", "mask": 111, "game": 113, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 113, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 113, "points": 0.5, "plies": 124}
+{"config": "B (all)", "mask": 127, "game": 114, "points": 1.0, "plies": 77}
+{"config": "plain (0)", "mask": 0, "game": 114, "points": 1.0, "plies": 75}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 114, "points": 1.0, "plies": 63}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 114, "points": 1.0, "plies": 99}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 114, "points": 1.0, "plies": 141}
+{"config": "B minus correction history", "mask": 119, "game": 114, "points": 1.0, "plies": 141}
+{"config": "B minus ProbCut", "mask": 111, "game": 114, "points": 0.0, "plies": 206}
+{"config": "B minus deeper pruning", "mask": 95, "game": 114, "points": 0.5, "plies": 109}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 114, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 115, "points": 0.5, "plies": 122}
+{"config": "plain (0)", "mask": 0, "game": 115, "points": 0.0, "plies": 259}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 115, "points": 1.0, "plies": 138}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 115, "points": 1.0, "plies": 62}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 115, "points": 1.0, "plies": 90}
+{"config": "B minus correction history", "mask": 119, "game": 115, "points": 1.0, "plies": 122}
+{"config": "B minus ProbCut", "mask": 111, "game": 115, "points": 0.5, "plies": 124}
+{"config": "B minus deeper pruning", "mask": 95, "game": 115, "points": 1.0, "plies": 122}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 115, "points": 1.0, "plies": 110}
+{"config": "B (all)", "mask": 127, "game": 116, "points": 1.0, "plies": 275}
+{"config": "plain (0)", "mask": 0, "game": 116, "points": 0.5, "plies": 139}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 116, "points": 0.5, "plies": 151}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 116, "points": 1.0, "plies": 65}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 116, "points": 0.5, "plies": 131}
+{"config": "B minus correction history", "mask": 119, "game": 116, "points": 0.0, "plies": 116}
+{"config": "B minus ProbCut", "mask": 111, "game": 116, "points": 1.0, "plies": 109}
+{"config": "B minus deeper pruning", "mask": 95, "game": 116, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 116, "points": 0.5, "plies": 105}
+{"config": "B (all)", "mask": 127, "game": 117, "points": 1.0, "plies": 96}
+{"config": "plain (0)", "mask": 0, "game": 117, "points": 0.0, "plies": 71}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 117, "points": 1.0, "plies": 104}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 117, "points": 0.5, "plies": 156}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 117, "points": 1.0, "plies": 102}
+{"config": "B minus correction history", "mask": 119, "game": 117, "points": 0.5, "plies": 150}
+{"config": "B minus ProbCut", "mask": 111, "game": 117, "points": 1.0, "plies": 136}
+{"config": "B minus deeper pruning", "mask": 95, "game": 117, "points": 1.0, "plies": 94}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 117, "points": 0.5, "plies": 120}
+{"config": "B (all)", "mask": 127, "game": 118, "points": 1.0, "plies": 127}
+{"config": "plain (0)", "mask": 0, "game": 118, "points": 1.0, "plies": 155}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 118, "points": 1.0, "plies": 125}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 118, "points": 1.0, "plies": 215}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 118, "points": 1.0, "plies": 103}
+{"config": "B minus correction history", "mask": 119, "game": 118, "points": 1.0, "plies": 73}
+{"config": "B minus ProbCut", "mask": 111, "game": 118, "points": 1.0, "plies": 77}
+{"config": "B minus deeper pruning", "mask": 95, "game": 118, "points": 0.0, "plies": 148}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 118, "points": 1.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 119, "points": 0.0, "plies": 113}
+{"config": "plain (0)", "mask": 0, "game": 119, "points": 1.0, "plies": 142}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 119, "points": 1.0, "plies": 106}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 119, "points": 0.0, "plies": 149}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 119, "points": 1.0, "plies": 100}
+{"config": "B minus correction history", "mask": 119, "game": 119, "points": 0.0, "plies": 91}
+{"config": "B minus ProbCut", "mask": 111, "game": 119, "points": 0.5, "plies": 122}
+{"config": "B minus deeper pruning", "mask": 95, "game": 119, "points": 1.0, "plies": 56}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 119, "points": 1.0, "plies": 210}
+{"config": "B (all)", "mask": 127, "game": 120, "points": 0.5, "plies": 181}
+{"config": "plain (0)", "mask": 0, "game": 120, "points": 1.0, "plies": 87}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 120, "points": 0.5, "plies": 153}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 120, "points": 1.0, "plies": 155}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 120, "points": 1.0, "plies": 49}
+{"config": "B minus correction history", "mask": 119, "game": 120, "points": 1.0, "plies": 73}
+{"config": "B minus ProbCut", "mask": 111, "game": 120, "points": 1.0, "plies": 67}
+{"config": "B minus deeper pruning", "mask": 95, "game": 120, "points": 1.0, "plies": 135}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 120, "points": 1.0, "plies": 69}
+{"config": "B (all)", "mask": 127, "game": 121, "points": 1.0, "plies": 142}
+{"config": "plain (0)", "mask": 0, "game": 121, "points": 1.0, "plies": 164}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 121, "points": 0.0, "plies": 53}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 121, "points": 1.0, "plies": 98}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 121, "points": 0.0, "plies": 261}
+{"config": "B minus correction history", "mask": 119, "game": 121, "points": 1.0, "plies": 134}
+{"config": "B minus ProbCut", "mask": 111, "game": 121, "points": 0.0, "plies": 123}
+{"config": "B minus deeper pruning", "mask": 95, "game": 121, "points": 1.0, "plies": 88}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 121, "points": 1.0, "plies": 76}
+{"config": "B (all)", "mask": 127, "game": 122, "points": 0.0, "plies": 170}
+{"config": "plain (0)", "mask": 0, "game": 122, "points": 0.0, "plies": 68}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 122, "points": 1.0, "plies": 95}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 122, "points": 0.0, "plies": 194}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 122, "points": 1.0, "plies": 83}
+{"config": "B minus correction history", "mask": 119, "game": 122, "points": 0.0, "plies": 78}
+{"config": "B minus ProbCut", "mask": 111, "game": 122, "points": 0.0, "plies": 66}
+{"config": "B minus deeper pruning", "mask": 95, "game": 122, "points": 0.0, "plies": 186}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 122, "points": 1.0, "plies": 79}
+{"config": "B (all)", "mask": 127, "game": 123, "points": 0.5, "plies": 118}
+{"config": "plain (0)", "mask": 0, "game": 123, "points": 0.5, "plies": 58}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 123, "points": 0.5, "plies": 172}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 123, "points": 1.0, "plies": 62}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 123, "points": 1.0, "plies": 82}
+{"config": "B minus correction history", "mask": 119, "game": 123, "points": 1.0, "plies": 50}
+{"config": "B minus ProbCut", "mask": 111, "game": 123, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 123, "points": 1.0, "plies": 102}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 123, "points": 1.0, "plies": 72}
+{"config": "B (all)", "mask": 127, "game": 124, "points": 0.5, "plies": 132}
+{"config": "plain (0)", "mask": 0, "game": 124, "points": 1.0, "plies": 97}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 124, "points": 1.0, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 124, "points": 1.0, "plies": 115}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 124, "points": 1.0, "plies": 67}
+{"config": "B minus correction history", "mask": 119, "game": 124, "points": 0.5, "plies": 137}
+{"config": "B minus ProbCut", "mask": 111, "game": 124, "points": 1.0, "plies": 61}
+{"config": "B minus deeper pruning", "mask": 95, "game": 124, "points": 0.0, "plies": 188}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 124, "points": 1.0, "plies": 65}
+{"config": "B (all)", "mask": 127, "game": 125, "points": 1.0, "plies": 84}
+{"config": "plain (0)", "mask": 0, "game": 125, "points": 1.0, "plies": 58}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 125, "points": 1.0, "plies": 50}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 125, "points": 1.0, "plies": 74}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 125, "points": 0.0, "plies": 69}
+{"config": "B minus correction history", "mask": 119, "game": 125, "points": 1.0, "plies": 86}
+{"config": "B minus ProbCut", "mask": 111, "game": 125, "points": 0.0, "plies": 117}
+{"config": "B minus deeper pruning", "mask": 95, "game": 125, "points": 1.0, "plies": 66}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 125, "points": 0.0, "plies": 65}
+{"config": "B (all)", "mask": 127, "game": 126, "points": 0.0, "plies": 132}
+{"config": "plain (0)", "mask": 0, "game": 126, "points": 0.5, "plies": 371}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 126, "points": 0.5, "plies": 108}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 126, "points": 1.0, "plies": 53}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 126, "points": 1.0, "plies": 89}
+{"config": "B minus correction history", "mask": 119, "game": 126, "points": 1.0, "plies": 75}
+{"config": "B minus ProbCut", "mask": 111, "game": 126, "points": 1.0, "plies": 71}
+{"config": "B minus deeper pruning", "mask": 95, "game": 126, "points": 1.0, "plies": 129}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 126, "points": 1.0, "plies": 117}
+{"config": "B (all)", "mask": 127, "game": 127, "points": 1.0, "plies": 72}
+{"config": "plain (0)", "mask": 0, "game": 127, "points": 1.0, "plies": 128}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 127, "points": 1.0, "plies": 120}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 127, "points": 1.0, "plies": 122}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 127, "points": 0.5, "plies": 150}
+{"config": "B minus correction history", "mask": 119, "game": 127, "points": 1.0, "plies": 108}
+{"config": "B minus ProbCut", "mask": 111, "game": 127, "points": 0.0, "plies": 175}
+{"config": "B minus deeper pruning", "mask": 95, "game": 127, "points": 1.0, "plies": 160}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 127, "points": 0.0, "plies": 155}
+{"config": "B (all)", "mask": 127, "game": 128, "points": 1.0, "plies": 77}
+{"config": "plain (0)", "mask": 0, "game": 128, "points": 1.0, "plies": 81}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 128, "points": 1.0, "plies": 73}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 128, "points": 1.0, "plies": 51}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 128, "points": 0.5, "plies": 95}
+{"config": "B minus correction history", "mask": 119, "game": 128, "points": 1.0, "plies": 105}
+{"config": "B minus ProbCut", "mask": 111, "game": 128, "points": 1.0, "plies": 89}
+{"config": "B minus deeper pruning", "mask": 95, "game": 128, "points": 1.0, "plies": 61}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 128, "points": 0.0, "plies": 156}
+{"config": "B (all)", "mask": 127, "game": 129, "points": 1.0, "plies": 112}
+{"config": "plain (0)", "mask": 0, "game": 129, "points": 1.0, "plies": 56}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 129, "points": 0.0, "plies": 47}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 129, "points": 1.0, "plies": 128}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 129, "points": 1.0, "plies": 114}
+{"config": "B minus correction history", "mask": 119, "game": 129, "points": 0.5, "plies": 223}
+{"config": "B minus ProbCut", "mask": 111, "game": 129, "points": 1.0, "plies": 138}
+{"config": "B minus deeper pruning", "mask": 95, "game": 129, "points": 0.0, "plies": 63}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 129, "points": 1.0, "plies": 54}
+{"config": "B (all)", "mask": 127, "game": 130, "points": 0.5, "plies": 85}
+{"config": "plain (0)", "mask": 0, "game": 130, "points": 1.0, "plies": 95}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 130, "points": 0.5, "plies": 123}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 130, "points": 1.0, "plies": 81}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 130, "points": 1.0, "plies": 151}
+{"config": "B minus correction history", "mask": 119, "game": 130, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 130, "points": 1.0, "plies": 51}
+{"config": "B minus deeper pruning", "mask": 95, "game": 130, "points": 1.0, "plies": 167}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 130, "points": 1.0, "plies": 81}
+{"config": "B (all)", "mask": 127, "game": 131, "points": 1.0, "plies": 118}
+{"config": "plain (0)", "mask": 0, "game": 131, "points": 1.0, "plies": 84}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 131, "points": 1.0, "plies": 162}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 131, "points": 1.0, "plies": 92}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 131, "points": 0.5, "plies": 68}
+{"config": "B minus correction history", "mask": 119, "game": 131, "points": 1.0, "plies": 168}
+{"config": "B minus ProbCut", "mask": 111, "game": 131, "points": 1.0, "plies": 66}
+{"config": "B minus deeper pruning", "mask": 95, "game": 131, "points": 1.0, "plies": 140}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 131, "points": 0.0, "plies": 227}
+{"config": "B (all)", "mask": 127, "game": 132, "points": 1.0, "plies": 97}
+{"config": "plain (0)", "mask": 0, "game": 132, "points": 1.0, "plies": 103}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 132, "points": 1.0, "plies": 153}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 132, "points": 1.0, "plies": 79}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 132, "points": 1.0, "plies": 55}
+{"config": "B minus correction history", "mask": 119, "game": 132, "points": 1.0, "plies": 137}
+{"config": "B minus ProbCut", "mask": 111, "game": 132, "points": 1.0, "plies": 113}
+{"config": "B minus deeper pruning", "mask": 95, "game": 132, "points": 1.0, "plies": 57}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 132, "points": 1.0, "plies": 105}
+{"config": "B (all)", "mask": 127, "game": 133, "points": 1.0, "plies": 128}
+{"config": "plain (0)", "mask": 0, "game": 133, "points": 1.0, "plies": 208}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 133, "points": 0.0, "plies": 33}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 133, "points": 1.0, "plies": 92}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 133, "points": 1.0, "plies": 72}
+{"config": "B minus correction history", "mask": 119, "game": 133, "points": 0.0, "plies": 143}
+{"config": "B minus ProbCut", "mask": 111, "game": 133, "points": 1.0, "plies": 170}
+{"config": "B minus deeper pruning", "mask": 95, "game": 133, "points": 0.0, "plies": 283}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 133, "points": 1.0, "plies": 134}
+{"config": "B (all)", "mask": 127, "game": 134, "points": 0.0, "plies": 186}
+{"config": "plain (0)", "mask": 0, "game": 134, "points": 0.5, "plies": 400}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 134, "points": 0.5, "plies": 283}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 134, "points": 1.0, "plies": 61}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 134, "points": 1.0, "plies": 83}
+{"config": "B minus correction history", "mask": 119, "game": 134, "points": 1.0, "plies": 185}
+{"config": "B minus ProbCut", "mask": 111, "game": 134, "points": 0.0, "plies": 208}
+{"config": "B minus deeper pruning", "mask": 95, "game": 134, "points": 1.0, "plies": 101}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 134, "points": 0.5, "plies": 155}
+{"config": "B (all)", "mask": 127, "game": 135, "points": 0.0, "plies": 87}
+{"config": "plain (0)", "mask": 0, "game": 135, "points": 1.0, "plies": 70}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 135, "points": 1.0, "plies": 152}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 135, "points": 1.0, "plies": 116}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 135, "points": 1.0, "plies": 84}
+{"config": "B minus correction history", "mask": 119, "game": 135, "points": 1.0, "plies": 52}
+{"config": "B minus ProbCut", "mask": 111, "game": 135, "points": 1.0, "plies": 56}
+{"config": "B minus deeper pruning", "mask": 95, "game": 135, "points": 1.0, "plies": 164}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 135, "points": 1.0, "plies": 82}
+{"config": "B (all)", "mask": 127, "game": 136, "points": 1.0, "plies": 109}
+{"config": "plain (0)", "mask": 0, "game": 136, "points": 0.5, "plies": 86}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 136, "points": 1.0, "plies": 117}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 136, "points": 1.0, "plies": 99}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 136, "points": 1.0, "plies": 83}
+{"config": "B minus correction history", "mask": 119, "game": 136, "points": 1.0, "plies": 79}
+{"config": "B minus ProbCut", "mask": 111, "game": 136, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 136, "points": 0.5, "plies": 210}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 136, "points": 1.0, "plies": 165}
+{"config": "B (all)", "mask": 127, "game": 137, "points": 0.0, "plies": 85}
+{"config": "plain (0)", "mask": 0, "game": 137, "points": 1.0, "plies": 64}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 137, "points": 0.5, "plies": 92}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 137, "points": 1.0, "plies": 104}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 137, "points": 0.5, "plies": 130}
+{"config": "B minus correction history", "mask": 119, "game": 137, "points": 0.0, "plies": 69}
+{"config": "B minus ProbCut", "mask": 111, "game": 137, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 137, "points": 0.5, "plies": 128}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 137, "points": 0.0, "plies": 71}
+{"config": "B (all)", "mask": 127, "game": 138, "points": 1.0, "plies": 111}
+{"config": "plain (0)", "mask": 0, "game": 138, "points": 1.0, "plies": 109}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 138, "points": 1.0, "plies": 97}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 138, "points": 1.0, "plies": 93}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 138, "points": 0.5, "plies": 177}
+{"config": "B minus correction history", "mask": 119, "game": 138, "points": 1.0, "plies": 59}
+{"config": "B minus ProbCut", "mask": 111, "game": 138, "points": 1.0, "plies": 133}
+{"config": "B minus deeper pruning", "mask": 95, "game": 138, "points": 1.0, "plies": 81}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 138, "points": 1.0, "plies": 117}
+{"config": "B (all)", "mask": 127, "game": 139, "points": 1.0, "plies": 66}
+{"config": "plain (0)", "mask": 0, "game": 139, "points": 1.0, "plies": 116}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 139, "points": 1.0, "plies": 70}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 139, "points": 0.5, "plies": 154}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 139, "points": 1.0, "plies": 84}
+{"config": "B minus correction history", "mask": 119, "game": 139, "points": 1.0, "plies": 78}
+{"config": "B minus ProbCut", "mask": 111, "game": 139, "points": 1.0, "plies": 160}
+{"config": "B minus deeper pruning", "mask": 95, "game": 139, "points": 0.5, "plies": 172}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 139, "points": 1.0, "plies": 114}
+{"config": "B (all)", "mask": 127, "game": 140, "points": 1.0, "plies": 65}
+{"config": "plain (0)", "mask": 0, "game": 140, "points": 0.0, "plies": 166}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 140, "points": 1.0, "plies": 77}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 140, "points": 1.0, "plies": 73}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 140, "points": 0.0, "plies": 234}
+{"config": "B minus correction history", "mask": 119, "game": 140, "points": 1.0, "plies": 75}
+{"config": "B minus ProbCut", "mask": 111, "game": 140, "points": 0.5, "plies": 125}
+{"config": "B minus deeper pruning", "mask": 95, "game": 140, "points": 1.0, "plies": 85}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 140, "points": 1.0, "plies": 111}
+{"config": "B (all)", "mask": 127, "game": 141, "points": 0.5, "plies": 72}
+{"config": "plain (0)", "mask": 0, "game": 141, "points": 1.0, "plies": 52}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 141, "points": 1.0, "plies": 144}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 141, "points": 0.5, "plies": 232}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 141, "points": 1.0, "plies": 90}
+{"config": "B minus correction history", "mask": 119, "game": 141, "points": 1.0, "plies": 64}
+{"config": "B minus ProbCut", "mask": 111, "game": 141, "points": 1.0, "plies": 114}
+{"config": "B minus deeper pruning", "mask": 95, "game": 141, "points": 1.0, "plies": 78}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 141, "points": 1.0, "plies": 154}
+{"config": "B (all)", "mask": 127, "game": 142, "points": 1.0, "plies": 79}
+{"config": "plain (0)", "mask": 0, "game": 142, "points": 1.0, "plies": 95}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 142, "points": 0.0, "plies": 62}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 142, "points": 1.0, "plies": 91}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 142, "points": 1.0, "plies": 109}
+{"config": "B minus correction history", "mask": 119, "game": 142, "points": 0.5, "plies": 157}
+{"config": "B minus ProbCut", "mask": 111, "game": 142, "points": 1.0, "plies": 77}
+{"config": "B minus deeper pruning", "mask": 95, "game": 142, "points": 0.0, "plies": 108}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 142, "points": 0.5, "plies": 400}
+{"config": "B (all)", "mask": 127, "game": 143, "points": 0.5, "plies": 122}
+{"config": "plain (0)", "mask": 0, "game": 143, "points": 1.0, "plies": 60}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 143, "points": 1.0, "plies": 218}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 143, "points": 1.0, "plies": 134}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 143, "points": 1.0, "plies": 74}
+{"config": "B minus correction history", "mask": 119, "game": 143, "points": 1.0, "plies": 78}
+{"config": "B minus ProbCut", "mask": 111, "game": 143, "points": 1.0, "plies": 146}
+{"config": "B minus deeper pruning", "mask": 95, "game": 143, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 143, "points": 1.0, "plies": 120}
+{"config": "B (all)", "mask": 127, "game": 144, "points": 1.0, "plies": 83}
+{"config": "plain (0)", "mask": 0, "game": 144, "points": 1.0, "plies": 91}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 144, "points": 1.0, "plies": 135}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 144, "points": 1.0, "plies": 129}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 144, "points": 0.0, "plies": 314}
+{"config": "B minus correction history", "mask": 119, "game": 144, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 144, "points": 1.0, "plies": 133}
+{"config": "B minus deeper pruning", "mask": 95, "game": 144, "points": 0.0, "plies": 150}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 144, "points": 1.0, "plies": 97}
+{"config": "B (all)", "mask": 127, "game": 145, "points": 1.0, "plies": 90}
+{"config": "plain (0)", "mask": 0, "game": 145, "points": 1.0, "plies": 92}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 145, "points": 0.0, "plies": 47}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 145, "points": 1.0, "plies": 78}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 145, "points": 0.0, "plies": 97}
+{"config": "B minus correction history", "mask": 119, "game": 145, "points": 0.5, "plies": 92}
+{"config": "B minus ProbCut", "mask": 111, "game": 145, "points": 1.0, "plies": 112}
+{"config": "B minus deeper pruning", "mask": 95, "game": 145, "points": 1.0, "plies": 56}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 145, "points": 1.0, "plies": 118}
+{"config": "B (all)", "mask": 127, "game": 146, "points": 1.0, "plies": 115}
+{"config": "plain (0)", "mask": 0, "game": 146, "points": 1.0, "plies": 73}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 146, "points": 1.0, "plies": 133}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 146, "points": 1.0, "plies": 95}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 146, "points": 1.0, "plies": 87}
+{"config": "B minus correction history", "mask": 119, "game": 146, "points": 1.0, "plies": 55}
+{"config": "B minus ProbCut", "mask": 111, "game": 146, "points": 1.0, "plies": 119}
+{"config": "B minus deeper pruning", "mask": 95, "game": 146, "points": 1.0, "plies": 211}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 146, "points": 1.0, "plies": 73}
+{"config": "B (all)", "mask": 127, "game": 147, "points": 1.0, "plies": 114}
+{"config": "plain (0)", "mask": 0, "game": 147, "points": 0.5, "plies": 112}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 147, "points": 1.0, "plies": 80}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 147, "points": 0.5, "plies": 80}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 147, "points": 1.0, "plies": 102}
+{"config": "B minus correction history", "mask": 119, "game": 147, "points": 1.0, "plies": 70}
+{"config": "B minus ProbCut", "mask": 111, "game": 147, "points": 1.0, "plies": 90}
+{"config": "B minus deeper pruning", "mask": 95, "game": 147, "points": 1.0, "plies": 86}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 147, "points": 1.0, "plies": 168}
+{"config": "B (all)", "mask": 127, "game": 148, "points": 1.0, "plies": 67}
+{"config": "plain (0)", "mask": 0, "game": 148, "points": 1.0, "plies": 67}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 148, "points": 1.0, "plies": 55}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 148, "points": 1.0, "plies": 63}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 148, "points": 0.5, "plies": 205}
+{"config": "B minus correction history", "mask": 119, "game": 148, "points": 1.0, "plies": 95}
+{"config": "B minus ProbCut", "mask": 111, "game": 148, "points": 0.5, "plies": 115}
+{"config": "B minus deeper pruning", "mask": 95, "game": 148, "points": 1.0, "plies": 61}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 148, "points": 1.0, "plies": 93}
+{"config": "B (all)", "mask": 127, "game": 149, "points": 1.0, "plies": 64}
+{"config": "plain (0)", "mask": 0, "game": 149, "points": 0.5, "plies": 166}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 149, "points": 0.5, "plies": 104}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 149, "points": 1.0, "plies": 80}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 149, "points": 1.0, "plies": 70}
+{"config": "B minus correction history", "mask": 119, "game": 149, "points": 0.5, "plies": 90}
+{"config": "B minus ProbCut", "mask": 111, "game": 149, "points": 0.5, "plies": 18}
+{"config": "B minus deeper pruning", "mask": 95, "game": 149, "points": 0.5, "plies": 84}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 149, "points": 1.0, "plies": 82}
+{"config": "B (all)", "mask": 127, "game": 150, "points": 1.0, "plies": 71}
+{"config": "plain (0)", "mask": 0, "game": 150, "points": 1.0, "plies": 79}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 150, "points": 0.0, "plies": 154}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 150, "points": 1.0, "plies": 95}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 150, "points": 0.0, "plies": 90}
+{"config": "B minus correction history", "mask": 119, "game": 150, "points": 0.0, "plies": 64}
+{"config": "B minus ProbCut", "mask": 111, "game": 150, "points": 0.0, "plies": 156}
+{"config": "B minus deeper pruning", "mask": 95, "game": 150, "points": 1.0, "plies": 99}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 150, "points": 1.0, "plies": 111}
+{"config": "B (all)", "mask": 127, "game": 151, "points": 1.0, "plies": 70}
+{"config": "plain (0)", "mask": 0, "game": 151, "points": 0.0, "plies": 75}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 151, "points": 0.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 151, "points": 0.0, "plies": 111}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 151, "points": 1.0, "plies": 104}
+{"config": "B minus correction history", "mask": 119, "game": 151, "points": 1.0, "plies": 156}
+{"config": "B minus ProbCut", "mask": 111, "game": 151, "points": 1.0, "plies": 112}
+{"config": "B minus deeper pruning", "mask": 95, "game": 151, "points": 0.5, "plies": 176}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 151, "points": 0.0, "plies": 177}
+{"config": "B (all)", "mask": 127, "game": 152, "points": 1.0, "plies": 67}
+{"config": "plain (0)", "mask": 0, "game": 152, "points": 1.0, "plies": 93}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 152, "points": 1.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 152, "points": 1.0, "plies": 85}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 152, "points": 1.0, "plies": 93}
+{"config": "B minus correction history", "mask": 119, "game": 152, "points": 0.5, "plies": 400}
+{"config": "B minus ProbCut", "mask": 111, "game": 152, "points": 0.5, "plies": 299}
+{"config": "B minus deeper pruning", "mask": 95, "game": 152, "points": 0.5, "plies": 107}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 152, "points": 0.5, "plies": 182}
+{"config": "B (all)", "mask": 127, "game": 153, "points": 1.0, "plies": 54}
+{"config": "plain (0)", "mask": 0, "game": 153, "points": 0.5, "plies": 400}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 153, "points": 1.0, "plies": 64}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 153, "points": 0.0, "plies": 59}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 153, "points": 1.0, "plies": 70}
+{"config": "B minus correction history", "mask": 119, "game": 153, "points": 1.0, "plies": 60}
+{"config": "B minus ProbCut", "mask": 111, "game": 153, "points": 1.0, "plies": 66}
+{"config": "B minus deeper pruning", "mask": 95, "game": 153, "points": 1.0, "plies": 160}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 153, "points": 0.0, "plies": 67}
+{"config": "B (all)", "mask": 127, "game": 154, "points": 1.0, "plies": 149}
+{"config": "plain (0)", "mask": 0, "game": 154, "points": 0.5, "plies": 171}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 154, "points": 0.0, "plies": 102}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 154, "points": 0.5, "plies": 145}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 154, "points": 0.0, "plies": 62}
+{"config": "B minus correction history", "mask": 119, "game": 154, "points": 0.5, "plies": 117}
+{"config": "B minus ProbCut", "mask": 111, "game": 154, "points": 0.0, "plies": 100}
+{"config": "B minus deeper pruning", "mask": 95, "game": 154, "points": 1.0, "plies": 61}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 154, "points": 1.0, "plies": 73}
+{"config": "B (all)", "mask": 127, "game": 155, "points": 1.0, "plies": 136}
+{"config": "plain (0)", "mask": 0, "game": 155, "points": 1.0, "plies": 208}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 155, "points": 0.0, "plies": 203}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 155, "points": 1.0, "plies": 68}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 155, "points": 1.0, "plies": 70}
+{"config": "B minus correction history", "mask": 119, "game": 155, "points": 1.0, "plies": 116}
+{"config": "B minus ProbCut", "mask": 111, "game": 155, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 155, "points": 0.5, "plies": 150}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 155, "points": 0.5, "plies": 138}
+{"config": "B (all)", "mask": 127, "game": 156, "points": 1.0, "plies": 83}
+{"config": "plain (0)", "mask": 0, "game": 156, "points": 0.0, "plies": 172}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 156, "points": 1.0, "plies": 121}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 156, "points": 0.0, "plies": 90}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 156, "points": 1.0, "plies": 69}
+{"config": "B minus correction history", "mask": 119, "game": 156, "points": 0.5, "plies": 399}
+{"config": "B minus ProbCut", "mask": 111, "game": 156, "points": 1.0, "plies": 61}
+{"config": "B minus deeper pruning", "mask": 95, "game": 156, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 156, "points": 1.0, "plies": 117}
+{"config": "B (all)", "mask": 127, "game": 157, "points": 0.0, "plies": 209}
+{"config": "plain (0)", "mask": 0, "game": 157, "points": 1.0, "plies": 94}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 157, "points": 0.0, "plies": 63}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 157, "points": 1.0, "plies": 108}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 157, "points": 0.0, "plies": 101}
+{"config": "B minus correction history", "mask": 119, "game": 157, "points": 0.0, "plies": 89}
+{"config": "B minus ProbCut", "mask": 111, "game": 157, "points": 1.0, "plies": 88}
+{"config": "B minus deeper pruning", "mask": 95, "game": 157, "points": 0.0, "plies": 93}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 157, "points": 0.0, "plies": 49}
+{"config": "B (all)", "mask": 127, "game": 158, "points": 1.0, "plies": 155}
+{"config": "plain (0)", "mask": 0, "game": 158, "points": 1.0, "plies": 119}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 158, "points": 1.0, "plies": 71}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 158, "points": 1.0, "plies": 63}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 158, "points": 1.0, "plies": 147}
+{"config": "B minus correction history", "mask": 119, "game": 158, "points": 1.0, "plies": 105}
+{"config": "B minus ProbCut", "mask": 111, "game": 158, "points": 1.0, "plies": 65}
+{"config": "B minus deeper pruning", "mask": 95, "game": 158, "points": 1.0, "plies": 97}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 158, "points": 1.0, "plies": 55}
+{"config": "B (all)", "mask": 127, "game": 159, "points": 0.0, "plies": 159}
+{"config": "plain (0)", "mask": 0, "game": 159, "points": 1.0, "plies": 94}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 159, "points": 1.0, "plies": 82}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 159, "points": 1.0, "plies": 106}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 159, "points": 0.0, "plies": 79}
+{"config": "B minus correction history", "mask": 119, "game": 159, "points": 0.0, "plies": 51}
+{"config": "B minus ProbCut", "mask": 111, "game": 159, "points": 1.0, "plies": 64}
+{"config": "B minus deeper pruning", "mask": 95, "game": 159, "points": 1.0, "plies": 76}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 159, "points": 0.5, "plies": 234}
+{"config": "B (all)", "mask": 127, "game": 160, "points": 0.5, "plies": 285}
+{"config": "plain (0)", "mask": 0, "game": 160, "points": 1.0, "plies": 177}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 160, "points": 0.0, "plies": 138}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 160, "points": 1.0, "plies": 107}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 160, "points": 1.0, "plies": 121}
+{"config": "B minus correction history", "mask": 119, "game": 160, "points": 1.0, "plies": 113}
+{"config": "B minus ProbCut", "mask": 111, "game": 160, "points": 0.0, "plies": 118}
+{"config": "B minus deeper pruning", "mask": 95, "game": 160, "points": 0.0, "plies": 104}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 160, "points": 0.5, "plies": 113}
+{"config": "B (all)", "mask": 127, "game": 161, "points": 1.0, "plies": 74}
+{"config": "plain (0)", "mask": 0, "game": 161, "points": 0.0, "plies": 69}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 161, "points": 1.0, "plies": 88}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 161, "points": 1.0, "plies": 54}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 161, "points": 1.0, "plies": 76}
+{"config": "B minus correction history", "mask": 119, "game": 161, "points": 0.0, "plies": 115}
+{"config": "B minus ProbCut", "mask": 111, "game": 161, "points": 1.0, "plies": 86}
+{"config": "B minus deeper pruning", "mask": 95, "game": 161, "points": 0.5, "plies": 358}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 161, "points": 1.0, "plies": 58}
+{"config": "B (all)", "mask": 127, "game": 162, "points": 0.0, "plies": 92}
+{"config": "plain (0)", "mask": 0, "game": 162, "points": 1.0, "plies": 113}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 162, "points": 0.5, "plies": 139}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 162, "points": 1.0, "plies": 73}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 162, "points": 1.0, "plies": 87}
+{"config": "B minus correction history", "mask": 119, "game": 162, "points": 1.0, "plies": 163}
+{"config": "B minus ProbCut", "mask": 111, "game": 162, "points": 1.0, "plies": 83}
+{"config": "B minus deeper pruning", "mask": 95, "game": 162, "points": 1.0, "plies": 117}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 162, "points": 1.0, "plies": 147}
+{"config": "B (all)", "mask": 127, "game": 163, "points": 1.0, "plies": 88}
+{"config": "plain (0)", "mask": 0, "game": 163, "points": 1.0, "plies": 108}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 163, "points": 0.5, "plies": 149}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 163, "points": 1.0, "plies": 94}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 163, "points": 1.0, "plies": 152}
+{"config": "B minus correction history", "mask": 119, "game": 163, "points": 1.0, "plies": 114}
+{"config": "B minus ProbCut", "mask": 111, "game": 163, "points": 1.0, "plies": 78}
+{"config": "B minus deeper pruning", "mask": 95, "game": 163, "points": 0.5, "plies": 142}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 163, "points": 1.0, "plies": 82}
+{"config": "B (all)", "mask": 127, "game": 164, "points": 0.5, "plies": 161}
+{"config": "plain (0)", "mask": 0, "game": 164, "points": 1.0, "plies": 153}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 164, "points": 1.0, "plies": 113}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 164, "points": 1.0, "plies": 129}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 164, "points": 1.0, "plies": 101}
+{"config": "B minus correction history", "mask": 119, "game": 164, "points": 1.0, "plies": 103}
+{"config": "B minus ProbCut", "mask": 111, "game": 164, "points": 1.0, "plies": 127}
+{"config": "B minus deeper pruning", "mask": 95, "game": 164, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 164, "points": 1.0, "plies": 99}
+{"config": "B (all)", "mask": 127, "game": 165, "points": 1.0, "plies": 74}
+{"config": "plain (0)", "mask": 0, "game": 165, "points": 1.0, "plies": 140}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 165, "points": 1.0, "plies": 124}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 165, "points": 0.0, "plies": 147}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 165, "points": 1.0, "plies": 50}
+{"config": "B minus correction history", "mask": 119, "game": 165, "points": 1.0, "plies": 68}
+{"config": "B minus ProbCut", "mask": 111, "game": 165, "points": 1.0, "plies": 90}
+{"config": "B minus deeper pruning", "mask": 95, "game": 165, "points": 0.5, "plies": 364}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 165, "points": 1.0, "plies": 122}
+{"config": "B (all)", "mask": 127, "game": 166, "points": 1.0, "plies": 85}
+{"config": "plain (0)", "mask": 0, "game": 166, "points": 1.0, "plies": 73}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 166, "points": 1.0, "plies": 79}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 166, "points": 1.0, "plies": 77}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 166, "points": 1.0, "plies": 75}
+{"config": "B minus correction history", "mask": 119, "game": 166, "points": 0.0, "plies": 174}
+{"config": "B minus ProbCut", "mask": 111, "game": 166, "points": 1.0, "plies": 65}
+{"config": "B minus deeper pruning", "mask": 95, "game": 166, "points": 1.0, "plies": 67}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 166, "points": 1.0, "plies": 95}
+{"config": "B (all)", "mask": 127, "game": 167, "points": 1.0, "plies": 72}
+{"config": "plain (0)", "mask": 0, "game": 167, "points": 1.0, "plies": 80}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 167, "points": 1.0, "plies": 298}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 167, "points": 0.5, "plies": 198}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 167, "points": 1.0, "plies": 76}
+{"config": "B minus correction history", "mask": 119, "game": 167, "points": 1.0, "plies": 120}
+{"config": "B minus ProbCut", "mask": 111, "game": 167, "points": 1.0, "plies": 100}
+{"config": "B minus deeper pruning", "mask": 95, "game": 167, "points": 1.0, "plies": 262}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 167, "points": 0.0, "plies": 109}
+{"config": "B (all)", "mask": 127, "game": 168, "points": 1.0, "plies": 77}
+{"config": "plain (0)", "mask": 0, "game": 168, "points": 1.0, "plies": 67}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 168, "points": 1.0, "plies": 111}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 168, "points": 0.5, "plies": 109}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 168, "points": 0.0, "plies": 128}
+{"config": "B minus correction history", "mask": 119, "game": 168, "points": 0.0, "plies": 232}
+{"config": "B minus ProbCut", "mask": 111, "game": 168, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 168, "points": 0.0, "plies": 116}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 168, "points": 0.0, "plies": 180}
+{"config": "B (all)", "mask": 127, "game": 169, "points": 0.0, "plies": 71}
+{"config": "plain (0)", "mask": 0, "game": 169, "points": 1.0, "plies": 114}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 169, "points": 1.0, "plies": 68}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 169, "points": 1.0, "plies": 70}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 169, "points": 0.5, "plies": 208}
+{"config": "B minus correction history", "mask": 119, "game": 169, "points": 0.0, "plies": 149}
+{"config": "B minus ProbCut", "mask": 111, "game": 169, "points": 0.0, "plies": 141}
+{"config": "B minus deeper pruning", "mask": 95, "game": 169, "points": 1.0, "plies": 90}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 169, "points": 0.5, "plies": 218}
+{"config": "B (all)", "mask": 127, "game": 170, "points": 1.0, "plies": 95}
+{"config": "plain (0)", "mask": 0, "game": 170, "points": 0.0, "plies": 234}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 170, "points": 1.0, "plies": 103}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 170, "points": 1.0, "plies": 77}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 170, "points": 1.0, "plies": 105}
+{"config": "B minus correction history", "mask": 119, "game": 170, "points": 1.0, "plies": 81}
+{"config": "B minus ProbCut", "mask": 111, "game": 170, "points": 0.0, "plies": 204}
+{"config": "B minus deeper pruning", "mask": 95, "game": 170, "points": 1.0, "plies": 123}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 170, "points": 1.0, "plies": 161}
+{"config": "B (all)", "mask": 127, "game": 171, "points": 1.0, "plies": 130}
+{"config": "plain (0)", "mask": 0, "game": 171, "points": 1.0, "plies": 82}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 171, "points": 0.0, "plies": 241}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 171, "points": 0.5, "plies": 132}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 171, "points": 1.0, "plies": 98}
+{"config": "B minus correction history", "mask": 119, "game": 171, "points": 1.0, "plies": 76}
+{"config": "B minus ProbCut", "mask": 111, "game": 171, "points": 1.0, "plies": 86}
+{"config": "B minus deeper pruning", "mask": 95, "game": 171, "points": 1.0, "plies": 272}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 171, "points": 1.0, "plies": 152}
+{"config": "B (all)", "mask": 127, "game": 172, "points": 0.0, "plies": 110}
+{"config": "plain (0)", "mask": 0, "game": 172, "points": 0.0, "plies": 240}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 172, "points": 1.0, "plies": 43}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 172, "points": 0.0, "plies": 140}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 172, "points": 0.0, "plies": 190}
+{"config": "B minus correction history", "mask": 119, "game": 172, "points": 1.0, "plies": 83}
+{"config": "B minus ProbCut", "mask": 111, "game": 172, "points": 0.5, "plies": 400}
+{"config": "B minus deeper pruning", "mask": 95, "game": 172, "points": 1.0, "plies": 89}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 172, "points": 1.0, "plies": 73}
+{"config": "B (all)", "mask": 127, "game": 173, "points": 1.0, "plies": 42}
+{"config": "plain (0)", "mask": 0, "game": 173, "points": 0.5, "plies": 342}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 173, "points": 1.0, "plies": 64}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 173, "points": 1.0, "plies": 144}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 173, "points": 1.0, "plies": 100}
+{"config": "B minus correction history", "mask": 119, "game": 173, "points": 1.0, "plies": 72}
+{"config": "B minus ProbCut", "mask": 111, "game": 173, "points": 1.0, "plies": 112}
+{"config": "B minus deeper pruning", "mask": 95, "game": 173, "points": 0.5, "plies": 267}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 173, "points": 1.0, "plies": 82}
+{"config": "B (all)", "mask": 127, "game": 174, "points": 1.0, "plies": 259}
+{"config": "plain (0)", "mask": 0, "game": 174, "points": 0.5, "plies": 141}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 174, "points": 0.5, "plies": 157}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 174, "points": 1.0, "plies": 95}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 174, "points": 0.0, "plies": 150}
+{"config": "B minus correction history", "mask": 119, "game": 174, "points": 1.0, "plies": 79}
+{"config": "B minus ProbCut", "mask": 111, "game": 174, "points": 1.0, "plies": 59}
+{"config": "B minus deeper pruning", "mask": 95, "game": 174, "points": 0.5, "plies": 400}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 174, "points": 1.0, "plies": 125}
+{"config": "B (all)", "mask": 127, "game": 175, "points": 1.0, "plies": 78}
+{"config": "plain (0)", "mask": 0, "game": 175, "points": 0.5, "plies": 243}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 175, "points": 1.0, "plies": 268}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 175, "points": 1.0, "plies": 70}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 175, "points": 0.5, "plies": 90}
+{"config": "B minus correction history", "mask": 119, "game": 175, "points": 1.0, "plies": 72}
+{"config": "B minus ProbCut", "mask": 111, "game": 175, "points": 1.0, "plies": 300}
+{"config": "B minus deeper pruning", "mask": 95, "game": 175, "points": 0.5, "plies": 64}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 175, "points": 1.0, "plies": 78}
+{"config": "B (all)", "mask": 127, "game": 176, "points": 1.0, "plies": 81}
+{"config": "plain (0)", "mask": 0, "game": 176, "points": 1.0, "plies": 131}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 176, "points": 0.5, "plies": 223}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 176, "points": 0.0, "plies": 98}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 176, "points": 1.0, "plies": 71}
+{"config": "B minus correction history", "mask": 119, "game": 176, "points": 0.0, "plies": 124}
+{"config": "B minus ProbCut", "mask": 111, "game": 176, "points": 1.0, "plies": 103}
+{"config": "B minus deeper pruning", "mask": 95, "game": 176, "points": 0.5, "plies": 103}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 176, "points": 1.0, "plies": 143}
+{"config": "B (all)", "mask": 127, "game": 177, "points": 1.0, "plies": 102}
+{"config": "plain (0)", "mask": 0, "game": 177, "points": 0.5, "plies": 202}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 177, "points": 1.0, "plies": 104}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 177, "points": 1.0, "plies": 96}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 177, "points": 1.0, "plies": 90}
+{"config": "B minus correction history", "mask": 119, "game": 177, "points": 1.0, "plies": 98}
+{"config": "B minus ProbCut", "mask": 111, "game": 177, "points": 1.0, "plies": 230}
+{"config": "B minus deeper pruning", "mask": 95, "game": 177, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 177, "points": 1.0, "plies": 112}
+{"config": "B (all)", "mask": 127, "game": 178, "points": 1.0, "plies": 105}
+{"config": "plain (0)", "mask": 0, "game": 178, "points": 0.5, "plies": 207}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 178, "points": 1.0, "plies": 75}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 178, "points": 1.0, "plies": 119}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 178, "points": 1.0, "plies": 343}
+{"config": "B minus correction history", "mask": 119, "game": 178, "points": 1.0, "plies": 73}
+{"config": "B minus ProbCut", "mask": 111, "game": 178, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 178, "points": 1.0, "plies": 73}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 178, "points": 0.0, "plies": 108}
+{"config": "B (all)", "mask": 127, "game": 179, "points": 1.0, "plies": 78}
+{"config": "plain (0)", "mask": 0, "game": 179, "points": 0.0, "plies": 167}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 179, "points": 1.0, "plies": 162}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 179, "points": 0.5, "plies": 188}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 179, "points": 1.0, "plies": 112}
+{"config": "B minus correction history", "mask": 119, "game": 179, "points": 1.0, "plies": 82}
+{"config": "B minus ProbCut", "mask": 111, "game": 179, "points": 1.0, "plies": 112}
+{"config": "B minus deeper pruning", "mask": 95, "game": 179, "points": 1.0, "plies": 152}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 179, "points": 1.0, "plies": 56}
+{"config": "B (all)", "mask": 127, "game": 180, "points": 1.0, "plies": 51}
+{"config": "plain (0)", "mask": 0, "game": 180, "points": 1.0, "plies": 85}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 180, "points": 1.0, "plies": 65}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 180, "points": 0.5, "plies": 91}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 180, "points": 1.0, "plies": 111}
+{"config": "B minus correction history", "mask": 119, "game": 180, "points": 1.0, "plies": 47}
+{"config": "B minus ProbCut", "mask": 111, "game": 180, "points": 1.0, "plies": 57}
+{"config": "B minus deeper pruning", "mask": 95, "game": 180, "points": 1.0, "plies": 91}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 180, "points": 1.0, "plies": 91}
+{"config": "B (all)", "mask": 127, "game": 181, "points": 0.5, "plies": 144}
+{"config": "plain (0)", "mask": 0, "game": 181, "points": 0.0, "plies": 215}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 181, "points": 1.0, "plies": 80}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 181, "points": 1.0, "plies": 92}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 181, "points": 0.0, "plies": 101}
+{"config": "B minus correction history", "mask": 119, "game": 181, "points": 1.0, "plies": 60}
+{"config": "B minus ProbCut", "mask": 111, "game": 181, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 181, "points": 1.0, "plies": 82}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 181, "points": 1.0, "plies": 106}
+{"config": "B (all)", "mask": 127, "game": 182, "points": 0.0, "plies": 196}
+{"config": "plain (0)", "mask": 0, "game": 182, "points": 0.0, "plies": 124}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 182, "points": 1.0, "plies": 77}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 182, "points": 1.0, "plies": 155}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 182, "points": 1.0, "plies": 73}
+{"config": "B minus correction history", "mask": 119, "game": 182, "points": 1.0, "plies": 89}
+{"config": "B minus ProbCut", "mask": 111, "game": 182, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 182, "points": 0.0, "plies": 206}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 182, "points": 0.0, "plies": 46}
+{"config": "B (all)", "mask": 127, "game": 183, "points": 0.0, "plies": 89}
+{"config": "plain (0)", "mask": 0, "game": 183, "points": 1.0, "plies": 114}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 183, "points": 1.0, "plies": 120}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 183, "points": 1.0, "plies": 86}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 183, "points": 0.0, "plies": 123}
+{"config": "B minus correction history", "mask": 119, "game": 183, "points": 1.0, "plies": 110}
+{"config": "B minus ProbCut", "mask": 111, "game": 183, "points": 0.5, "plies": 400}
+{"config": "B minus deeper pruning", "mask": 95, "game": 183, "points": 0.5, "plies": 140}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 183, "points": 1.0, "plies": 86}
+{"config": "B (all)", "mask": 127, "game": 184, "points": 1.0, "plies": 111}
+{"config": "plain (0)", "mask": 0, "game": 184, "points": 1.0, "plies": 149}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 184, "points": 1.0, "plies": 57}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 184, "points": 0.5, "plies": 218}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 184, "points": 1.0, "plies": 117}
+{"config": "B minus correction history", "mask": 119, "game": 184, "points": 0.5, "plies": 298}
+{"config": "B minus ProbCut", "mask": 111, "game": 184, "points": 1.0, "plies": 129}
+{"config": "B minus deeper pruning", "mask": 95, "game": 184, "points": 0.5, "plies": 178}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 184, "points": 1.0, "plies": 53}
+{"config": "B (all)", "mask": 127, "game": 185, "points": 1.0, "plies": 74}
+{"config": "plain (0)", "mask": 0, "game": 185, "points": 0.5, "plies": 214}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 185, "points": 1.0, "plies": 128}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 185, "points": 1.0, "plies": 82}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 185, "points": 1.0, "plies": 64}
+{"config": "B minus correction history", "mask": 119, "game": 185, "points": 0.5, "plies": 318}
+{"config": "B minus ProbCut", "mask": 111, "game": 185, "points": 0.5, "plies": 128}
+{"config": "B minus deeper pruning", "mask": 95, "game": 185, "points": 1.0, "plies": 80}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 185, "points": 1.0, "plies": 92}
+{"config": "B (all)", "mask": 127, "game": 186, "points": 1.0, "plies": 113}
+{"config": "plain (0)", "mask": 0, "game": 186, "points": 0.0, "plies": 110}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 186, "points": 1.0, "plies": 93}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 186, "points": 1.0, "plies": 45}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 186, "points": 1.0, "plies": 133}
+{"config": "B minus correction history", "mask": 119, "game": 186, "points": 1.0, "plies": 61}
+{"config": "B minus ProbCut", "mask": 111, "game": 186, "points": 1.0, "plies": 109}
+{"config": "B minus deeper pruning", "mask": 95, "game": 186, "points": 0.5, "plies": 249}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 186, "points": 1.0, "plies": 147}
+{"config": "B (all)", "mask": 127, "game": 187, "points": 1.0, "plies": 68}
+{"config": "plain (0)", "mask": 0, "game": 187, "points": 1.0, "plies": 94}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 187, "points": 1.0, "plies": 124}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 187, "points": 1.0, "plies": 76}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 187, "points": 1.0, "plies": 120}
+{"config": "B minus correction history", "mask": 119, "game": 187, "points": 1.0, "plies": 76}
+{"config": "B minus ProbCut", "mask": 111, "game": 187, "points": 1.0, "plies": 82}
+{"config": "B minus deeper pruning", "mask": 95, "game": 187, "points": 1.0, "plies": 166}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 187, "points": 0.5, "plies": 124}
+{"config": "B (all)", "mask": 127, "game": 188, "points": 1.0, "plies": 79}
+{"config": "plain (0)", "mask": 0, "game": 188, "points": 1.0, "plies": 123}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 188, "points": 1.0, "plies": 71}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 188, "points": 1.0, "plies": 69}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 188, "points": 1.0, "plies": 105}
+{"config": "B minus correction history", "mask": 119, "game": 188, "points": 1.0, "plies": 77}
+{"config": "B minus ProbCut", "mask": 111, "game": 188, "points": 0.5, "plies": 159}
+{"config": "B minus deeper pruning", "mask": 95, "game": 188, "points": 1.0, "plies": 119}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 188, "points": 0.5, "plies": 179}
+{"config": "B (all)", "mask": 127, "game": 189, "points": 1.0, "plies": 148}
+{"config": "plain (0)", "mask": 0, "game": 189, "points": 1.0, "plies": 136}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 189, "points": 1.0, "plies": 74}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 189, "points": 1.0, "plies": 126}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 189, "points": 1.0, "plies": 134}
+{"config": "B minus correction history", "mask": 119, "game": 189, "points": 0.0, "plies": 125}
+{"config": "B minus ProbCut", "mask": 111, "game": 189, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 189, "points": 1.0, "plies": 74}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 189, "points": 1.0, "plies": 70}
+{"config": "B (all)", "mask": 127, "game": 190, "points": 0.5, "plies": 75}
+{"config": "plain (0)", "mask": 0, "game": 190, "points": 1.0, "plies": 131}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 190, "points": 1.0, "plies": 247}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 190, "points": 1.0, "plies": 87}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 190, "points": 1.0, "plies": 99}
+{"config": "B minus correction history", "mask": 119, "game": 190, "points": 1.0, "plies": 87}
+{"config": "B minus ProbCut", "mask": 111, "game": 190, "points": 0.5, "plies": 95}
+{"config": "B minus deeper pruning", "mask": 95, "game": 190, "points": 1.0, "plies": 69}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 190, "points": 1.0, "plies": 79}
+{"config": "B (all)", "mask": 127, "game": 191, "points": 1.0, "plies": 164}
+{"config": "plain (0)", "mask": 0, "game": 191, "points": 0.0, "plies": 69}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 191, "points": 1.0, "plies": 80}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 191, "points": 1.0, "plies": 84}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 191, "points": 1.0, "plies": 118}
+{"config": "B minus correction history", "mask": 119, "game": 191, "points": 0.5, "plies": 120}
+{"config": "B minus ProbCut", "mask": 111, "game": 191, "points": 1.0, "plies": 102}
+{"config": "B minus deeper pruning", "mask": 95, "game": 191, "points": 1.0, "plies": 340}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 191, "points": 1.0, "plies": 104}
+{"config": "B (all)", "mask": 127, "game": 192, "points": 1.0, "plies": 121}
+{"config": "plain (0)", "mask": 0, "game": 192, "points": 1.0, "plies": 93}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 192, "points": 1.0, "plies": 115}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 192, "points": 1.0, "plies": 75}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 192, "points": 1.0, "plies": 113}
+{"config": "B minus correction history", "mask": 119, "game": 192, "points": 0.5, "plies": 235}
+{"config": "B minus ProbCut", "mask": 111, "game": 192, "points": 1.0, "plies": 75}
+{"config": "B minus deeper pruning", "mask": 95, "game": 192, "points": 1.0, "plies": 45}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 192, "points": 1.0, "plies": 83}
+{"config": "B (all)", "mask": 127, "game": 193, "points": 0.0, "plies": 195}
+{"config": "plain (0)", "mask": 0, "game": 193, "points": 1.0, "plies": 78}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 193, "points": 1.0, "plies": 104}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 193, "points": 0.5, "plies": 222}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 193, "points": 1.0, "plies": 232}
+{"config": "B minus correction history", "mask": 119, "game": 193, "points": 1.0, "plies": 128}
+{"config": "B minus ProbCut", "mask": 111, "game": 193, "points": 1.0, "plies": 72}
+{"config": "B minus deeper pruning", "mask": 95, "game": 193, "points": 1.0, "plies": 114}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 193, "points": 1.0, "plies": 96}
+{"config": "B (all)", "mask": 127, "game": 194, "points": 1.0, "plies": 107}
+{"config": "plain (0)", "mask": 0, "game": 194, "points": 0.0, "plies": 100}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 194, "points": 1.0, "plies": 139}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 194, "points": 1.0, "plies": 99}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 194, "points": 1.0, "plies": 71}
+{"config": "B minus correction history", "mask": 119, "game": 194, "points": 1.0, "plies": 65}
+{"config": "B minus ProbCut", "mask": 111, "game": 194, "points": 1.0, "plies": 137}
+{"config": "B minus deeper pruning", "mask": 95, "game": 194, "points": 1.0, "plies": 79}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 194, "points": 0.5, "plies": 255}
+{"config": "B (all)", "mask": 127, "game": 195, "points": 1.0, "plies": 78}
+{"config": "plain (0)", "mask": 0, "game": 195, "points": 1.0, "plies": 80}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 195, "points": 1.0, "plies": 154}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 195, "points": 1.0, "plies": 78}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 195, "points": 1.0, "plies": 82}
+{"config": "B minus correction history", "mask": 119, "game": 195, "points": 1.0, "plies": 108}
+{"config": "B minus ProbCut", "mask": 111, "game": 195, "points": 1.0, "plies": 80}
+{"config": "B minus deeper pruning", "mask": 95, "game": 195, "points": 1.0, "plies": 90}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 195, "points": 1.0, "plies": 50}
+{"config": "B (all)", "mask": 127, "game": 196, "points": 1.0, "plies": 91}
+{"config": "plain (0)", "mask": 0, "game": 196, "points": 0.0, "plies": 74}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 196, "points": 1.0, "plies": 61}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 196, "points": 1.0, "plies": 69}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 196, "points": 1.0, "plies": 91}
+{"config": "B minus correction history", "mask": 119, "game": 196, "points": 1.0, "plies": 101}
+{"config": "B minus ProbCut", "mask": 111, "game": 196, "points": 1.0, "plies": 151}
+{"config": "B minus deeper pruning", "mask": 95, "game": 196, "points": 1.0, "plies": 125}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 196, "points": 1.0, "plies": 93}
+{"config": "B (all)", "mask": 127, "game": 197, "points": 0.5, "plies": 102}
+{"config": "plain (0)", "mask": 0, "game": 197, "points": 1.0, "plies": 60}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 197, "points": 0.0, "plies": 81}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 197, "points": 0.5, "plies": 180}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 197, "points": 1.0, "plies": 94}
+{"config": "B minus correction history", "mask": 119, "game": 197, "points": 0.0, "plies": 81}
+{"config": "B minus ProbCut", "mask": 111, "game": 197, "points": 1.0, "plies": 158}
+{"config": "B minus deeper pruning", "mask": 95, "game": 197, "points": 1.0, "plies": 170}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 197, "points": 0.5, "plies": 208}
+{"config": "B (all)", "mask": 127, "game": 198, "points": 1.0, "plies": 117}
+{"config": "plain (0)", "mask": 0, "game": 198, "points": 1.0, "plies": 107}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 198, "points": 1.0, "plies": 81}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 198, "points": 1.0, "plies": 137}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 198, "points": 1.0, "plies": 85}
+{"config": "B minus correction history", "mask": 119, "game": 198, "points": 1.0, "plies": 71}
+{"config": "B minus ProbCut", "mask": 111, "game": 198, "points": 1.0, "plies": 137}
+{"config": "B minus deeper pruning", "mask": 95, "game": 198, "points": 1.0, "plies": 137}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 198, "points": 1.0, "plies": 77}
+{"config": "B (all)", "mask": 127, "game": 199, "points": 0.5, "plies": 242}
+{"config": "plain (0)", "mask": 0, "game": 199, "points": 0.5, "plies": 102}
+{"config": "B minus cut-node reductions", "mask": 126, "game": 199, "points": 1.0, "plies": 98}
+{"config": "B minus internal iterative reduction", "mask": 125, "game": 199, "points": 0.5, "plies": 88}
+{"config": "B minus TT-score evaluation", "mask": 123, "game": 199, "points": 1.0, "plies": 154}
+{"config": "B minus correction history", "mask": 119, "game": 199, "points": 1.0, "plies": 102}
+{"config": "B minus ProbCut", "mask": 111, "game": 199, "points": 1.0, "plies": 118}
+{"config": "B minus deeper pruning", "mask": 95, "game": 199, "points": 1.0, "plies": 90}
+{"config": "B minus two-ply continuation history", "mask": 63, "game": 199, "points": 1.0, "plies": 80}
