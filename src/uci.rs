@@ -314,6 +314,7 @@ impl UCIEngine {
             "d" => self.display(),
             "perft" => self.perft_cmd(&parts[1..]),
             "evalterms" => crate::eval::Evaluator::debug_terms(&self.board),
+            "evalrow" => println!("{}", crate::eval::Evaluator::row(&self.board)),
             _ => {
                 if self.debug {
                     println!("info string Unknown command: {}", command);
@@ -345,6 +346,7 @@ impl UCIEngine {
         println!("option name Ponder type check default false");
         println!("option name BrilliancyBias type spin default 30 min 0 max 50");
         println!("option name BrilliancyMaxScore type spin default 300 min 0 max 600");
+        println!("option name EvalFeatures type spin default 15 min 0 max 15");
         println!("option name FullBudget type check default false");
         println!("option name UCI_LimitStrength type check default false");
         println!("option name UCI_Elo type spin default {} min {} max {}", MAX_ELO, MIN_ELO, MAX_ELO);
@@ -731,6 +733,11 @@ impl UCIEngine {
             "brilliancybias" => {
                 if let Ok(cp) = value.parse::<i32>() {
                     self.search_engine.set_brilliancy_bias(cp);
+                }
+            }
+            "evalfeatures" => {
+                if let Ok(mask) = value.parse::<u32>() {
+                    crate::eval::Evaluator::set_features(mask);
                 }
             }
             "brilliancymaxscore" => {

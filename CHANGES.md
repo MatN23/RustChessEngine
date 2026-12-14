@@ -1,3 +1,22 @@
+# Classical-evaluation terms behind `EvalFeatures` (default 15)
+
+New terms modelled on the classical Stockfish evaluation, all original Rust: threats, piece placement,
+initiative and drawish-endgame scaling (see the README). Weights: each group started from the size of the
+corresponding Stockfish term and was then scaled by one multiplier fitted against Stockfish 16 evaluations
+(depth 11) of 2,668 quiet positions from the engine's own games, with 5-fold cross-validation: pawn threats x0.98,
+piece threats x1.38, queen threats x0.77, placement x0.31, initiative x1.5 (fit 2.0, capped), scaling x0.89. All six
+multipliers were significant (t from 3.0 to 8.0); together they cut the cross-validated squared error against
+Stockfish by 5.9% (RMSE 147.2 -> 142.9 cp).
+
+Cost: the per-piece attack sets are built once and the combined attack maps taken from them, so at fixed depth the
+evaluation costs no more than before (bench 7: 2,631.8M instructions against 2,655.7M; depth-9 bench nodes 1,077,316
+against 1,061,166). With `EvalFeatures 0` the search is exactly the previous one.
+
+Strength, honestly: at the same search depth (7) the new evaluation scored 56.2% over 120 games (W38 D59 L23, about
++44 Elo, interval 0..+89); at equal time (100 ms/move) it scored 50.5% over 102 games (W15 D73 L14, about +3 Elo,
+interval -33..+40). So it is a better evaluation per search, but no measurable gain at equal time at this time
+control. Longer time controls were not tested.
+
 # Speed optimizations (no change to any search decision)
 
 All of these are pure speed-ups: the node count of `bench 9` is exactly the same before and after

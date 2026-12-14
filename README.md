@@ -39,6 +39,7 @@ thread, so `isready` and `stop` are answered while thinking. Extra commands: `pe
 | FullBudget      | false   | keep the result of an interrupted iteration, use nearly all of the time  |
 | BrilliancyBias  | 30      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
 | BrilliancyMaxScore | 300  | highest search score (cp, 0-600) at which a sacrifice still gets that bonus |
+| EvalFeatures    | 15      | bitmask of extra evaluation terms, 0 = the previous evaluation (see "Classical evaluation terms") |
 | ClearHash       | -       | clear the transposition table                                            |
 
 ## Brilliant moves
@@ -87,3 +88,13 @@ Any next command (`position`, `go`, `stop`, ...) ends that search; the next real
 transposition table that already holds the deeper results for every reply. Reduced-strength levels and
 `go infinite` / `go ponder` do not start one. The Lichess bot (`PONDER=1`, the default) does the same;
 `PONDER_MAX_MS` no longer exists.
+
+## Classical evaluation terms (`EvalFeatures`)
+
+Ideas from the classical (pre-NNUE) Stockfish evaluation, written from scratch in Rust: bit 1 threats (safe pawn
+attacks, pawn-push threats, knights/bishops/rooks/king attacking weak or firmly defended pieces, pieces eyeing the
+queen), bit 2 placement (minor behind a pawn, king protector, rook on the queen's file, trapped rook, bishop
+outposts), bit 4 initiative (a leader gains in open, pawn-rich endgames and loses in blocked ones, never past
+zero), bit 8 drawish-endgame scaling (opposite-coloured bishops, few pawns and a small edge).
+`setoption name EvalFeatures value 0` restores the previous evaluation exactly (`bench 9` = 1,061,166 nodes).
+The UCI command `evalrow` prints the raw feature values for the fitting scripts.

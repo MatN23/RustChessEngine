@@ -1,5 +1,6 @@
 use crate::board::{BoardState, Piece, Color, PIECE_VALUES};
 use crate::bitboard::*;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 // 
 // PROFESSIONAL EVALUATION WEIGHTS (Stockfish-Calibrated)
@@ -238,6 +239,495 @@ const fn build_pawn_masks() -> PawnMasks {
 
 static PAWN_MASKS: PawnMasks = build_pawn_masks();
 
+// ---------------------------------------------------------------------------------------------
+// Optional terms built from ideas in the classical (pre-NNUE) Stockfish evaluation, written from
+// scratch for this engine: threats against pieces, a few piece-placement terms, an "initiative"
+// (complexity) adjustment and drawish-endgame scaling. Each group has a bit in `EvalFeatures`.
+// The weights are fitted, see `CHANGES.md`.
+// ---------------------------------------------------------------------------------------------
+
+pub const EF_THREATS: u32 = 1;
+pub const EF_PLACEMENT: u32 = 2;
+pub const EF_INITIATIVE: u32 = 4;
+pub const EF_SCALE: u32 = 8;
+pub const EF_ALL: u32 = 15;
+/// The groups that are on unless the user changes `EvalFeatures`.
+pub const DEFAULT_EVAL_FEATURES: u32 = EF_ALL;
+static EVAL_FEATURES: AtomicU32 = AtomicU32::new(DEFAULT_EVAL_FEATURES);
+
+pub(crate) mod classical {
+    use super::*;
+
+    /// Threat features first, then placement features.
+    pub const N_THREATS: usize = 12;
+    pub const N: usize = 17;
+    pub const NAMES: [&str; N] = [
+        "minor>pawn", "minor>minor", "minor>rook", "minor>queen", "rook>weak pawn", "rook>weak minor",
+        "rook>weak major", "king>weak", "safe pawn threat", "pawn push threat", "knight on queen",
+        "slider on queen", "minor behind pawn", "king protector (distance)", "rook on queen file",
+        "trapped rook", "bishop outpost",
+    ];
+    /// (middlegame, endgame) centipawns per unit of each feature, White minus Black.
+    ///
+    /// Starting values were set from the size of the corresponding Stockfish terms, then each group was
+    /// scaled by one multiplier fitted against Stockfish evaluations of 2,668 quiet middlegame and
+    /// endgame positions from the engine's own games (piece threats x1.38, pawn threats x0.98,
+    /// queen threats x0.77, placement x0.31); see `CHANGES.md`.
+    pub static WEIGHTS: [(i32, i32); N] = [
+        (3, 10), (30, 14), (48, 39), (43, 52), (1, 15), (21, 22), (15, 14), (12, 29), (66, 22), (19, 9),
+        (5, 2), (18, 3), (3, 1), (-2, -2), (2, 1), (-11, -2), (6, 4),
+    ];
+    pub const N_COMPLEXITY: usize = 7;
+    /// Initiative: centipawns (at full endgame weight) per component, then a constant.
+    pub static COMPLEXITY_W: [i32; N_COMPLEXITY + 1] = [6, 8, 6, 8, 15, 36, -30, -71];
+    /// Percent of each endgame scale deficit that is applied: [opposite bishops, pawnless, few pawns].
+    pub static SCALE_GAMMA: [i32; 3] = [89, 89, 89];
+
+    #[derive(Default, Clone, Copy)]
+    pub(super) struct Attacks {
+        pawn: Bitboard,
+        knight: Bitboard,
+        bishop: Bitboard,
+        rook: Bitboard,
+        queen: Bitboard,
+        king: Bitboard,
+        /// Every square this side attacks (the same bitboard `build_attack_map` produces).
+        pub(super) all: Bitboard,
+        double: Bitboard,
+    }
+
+    #[inline]
+    fn pawn_attacks_bb(pawns: Bitboard, color: usize) -> Bitboard {
+        if color == 0 {
+            ((pawns << 7) & !FILE_H) | ((pawns << 9) & !FILE_A)
+        } else {
+            ((pawns >> 7) & !FILE_A) | ((pawns >> 9) & !FILE_H)
+        }
+    }
+
+    pub(super) fn attacks(board: &BoardState, c: usize) -> Attacks {
+        let t = &ATTACK_TABLES;
+        let occ = board.all_pieces;
+        let mut a = Attacks::default();
+        a.pawn = pawn_attacks_bb(board.pieces[c][Piece::Pawn as usize], c);
+        let mut all = a.pawn;
+        let mut double: Bitboard = 0;
+        macro_rules! sweep {
+            ($piece:expr, $field:ident, |$s:ident| $attack:expr) => {{
+                let mut b = board.pieces[c][$piece as usize];
+                while b != 0 {
+                    let (nb, sq) = pop_lsb(b);
+                    b = nb;
+                    let $s = sq.unwrap();
+                    let at: Bitboard = $attack;
+                    a.$field |= at;
+                    double |= all & at;
+                    all |= at;
+                }
+            }};
+        }
+        sweep!(Piece::Knight, knight, |s| t.knight_attacks[s as usize]);
+        sweep!(Piece::Bishop, bishop, |s| t.get_bishop_attacks(s, occ));
+        sweep!(Piece::Rook, rook, |s| t.get_rook_attacks(s, occ));
+        sweep!(Piece::Queen, queen, |s| t.get_queen_attacks(s, occ));
+        sweep!(Piece::King, king, |s| t.king_attacks[s as usize]);
+        a.all = all;
+        a.double = double;
+        a
+    }
+
+    #[inline]
+    fn victim_class(board: &BoardState, sq: u8) -> usize {
+        match board.piece_at(sq).map(|(p, _)| p) {
+            Some(Piece::Pawn) => 0,
+            Some(Piece::Knight) | Some(Piece::Bishop) => 1,
+            Some(Piece::Rook) => 2,
+            _ => 3,
+        }
+    }
+
+    #[inline]
+    fn distance(a: u8, b: u8) -> i32 {
+        let df = ((a % 8) as i32 - (b % 8) as i32).abs();
+        let dr = ((a / 8) as i32 - (b / 8) as i32).abs();
+        df.max(dr)
+    }
+
+    #[cfg(test)]
+    fn side_features_reference(board: &BoardState, us: usize, ours: &Attacks, theirs: &Attacks, out: &mut [i32; N]) {
+        let them = 1 - us;
+        let occ = board.all_pieces;
+        let t = &ATTACK_TABLES;
+        let pawns_us = board.pieces[us][Piece::Pawn as usize];
+        let pawns_them = board.pieces[them][Piece::Pawn as usize];
+        let their_non_king = board.color_bb[them] & !board.pieces[them][Piece::King as usize];
+        let their_nonpawn = their_non_king & !pawns_them;
+
+        // Squares the opponent defends firmly: by a pawn, or twice where we attack only once.
+        let strongly_protected = theirs.pawn | (theirs.double & !ours.double);
+        let defended = their_nonpawn & strongly_protected;
+        let weak = their_non_king & !strongly_protected & ours.all;
+
+        // Knights and bishops attacking pieces that are weak or firmly defended.
+        let mut b = (defended | weak) & (ours.knight | ours.bishop);
+        while b != 0 {
+            let (nb, sq) = pop_lsb(b);
+            b = nb;
+            out[victim_class(board, sq.unwrap())] += 1;
+        }
+        // Rooks attacking weak pieces.
+        let mut b = weak & ours.rook;
+        while b != 0 {
+            let (nb, sq) = pop_lsb(b);
+            b = nb;
+            out[4 + match victim_class(board, sq.unwrap()) { 0 => 0, 1 => 1, _ => 2 }] += 1;
+        }
+        if weak & ours.king != 0 {
+            out[7] += 1;
+        }
+
+        // Pawns attacking pieces: now (from squares that are safe), and after one safe pawn push.
+        let safe = !theirs.all | ours.all;
+        out[8] += count_bits(pawn_attacks_bb(pawns_us & safe, us) & their_nonpawn) as i32;
+        let up = |bb: Bitboard| if us == 0 { bb << 8 } else { bb >> 8 };
+        let third = if us == 0 { 0x0000_0000_00FF_0000u64 } else { 0x0000_FF00_0000_0000u64 };
+        let mut pushes = up(pawns_us) & !occ;
+        pushes |= up(pushes & third) & !occ;
+        pushes &= !theirs.pawn & safe;
+        out[9] += count_bits(pawn_attacks_bb(pushes, us) & their_nonpawn) as i32;
+
+        // Pieces that could attack the enemy queen next move from squares we can reach safely.
+        let mobility_area = !(pawns_us | board.pieces[us][Piece::King as usize]) & !theirs.pawn;
+        let their_queens = board.pieces[them][Piece::Queen as usize];
+        if count_bits(their_queens) == 1 {
+            let qs = their_queens.trailing_zeros() as u8;
+            let reach = mobility_area & !strongly_protected;
+            out[10] += count_bits(ours.knight & t.knight_attacks[qs as usize] & reach) as i32;
+            let sliders = (ours.bishop & t.get_bishop_attacks(qs, occ)) | (ours.rook & t.get_rook_attacks(qs, occ));
+            out[11] += count_bits(sliders & reach & ours.double) as i32;
+        }
+
+        // ---- piece placement ----
+        let all_pawns = pawns_us | pawns_them;
+        let king_sq = board.get_king_square(if us == 0 { Color::White } else { Color::Black });
+        let mut minors = board.pieces[us][Piece::Knight as usize] | board.pieces[us][Piece::Bishop as usize];
+        while minors != 0 {
+            let (nb, sq) = pop_lsb(minors);
+            minors = nb;
+            let s = sq.unwrap();
+            let ahead = if us == 0 { s as i32 + 8 } else { s as i32 - 8 };
+            if (0..64).contains(&ahead) && (all_pawns >> ahead) & 1 != 0 {
+                out[12] += 1;
+            }
+            if let Some(k) = king_sq {
+                out[13] += distance(s, k);
+            }
+        }
+        let queens_any = board.pieces[0][Piece::Queen as usize] | board.pieces[1][Piece::Queen as usize];
+        let no_castling = board.castling_rights & if us == 0 { 3 } else { 12 } == 0;
+        let mut rooks = board.pieces[us][Piece::Rook as usize];
+        while rooks != 0 {
+            let (nb, sq) = pop_lsb(rooks);
+            rooks = nb;
+            let s = sq.unwrap();
+            let file_mask = FILE_A << (s % 8);
+            if file_mask & queens_any != 0 {
+                out[14] += 1;
+            }
+            // A rook boxed in on its own closed file, on the wrong side of its king.
+            if file_mask & pawns_us != 0 {
+                let mobility = count_bits(t.get_rook_attacks(s, occ) & mobility_area);
+                if mobility <= 3 {
+                    if let Some(k) = king_sq {
+                        let kf = k % 8;
+                        if (kf < 4) == ((s % 8) < kf) {
+                            out[15] += 1 + no_castling as i32;
+                        }
+                    }
+                }
+            }
+        }
+        let mut bishops = board.pieces[us][Piece::Bishop as usize];
+        while bishops != 0 {
+            let (nb, sq) = pop_lsb(bishops);
+            bishops = nb;
+            let s = sq.unwrap();
+            let rel_rank = if us == 0 { s / 8 } else { 7 - s / 8 };
+            if (3..=5).contains(&rel_rank) && (ours.pawn >> s) & 1 != 0 {
+                let attackable = PAWN_MASKS.passed_ahead[us][s as usize] & !(FILE_A << (s % 8));
+                if attackable & pawns_them == 0 {
+                    out[16] += 1;
+                }
+            }
+        }
+    }
+
+    fn side_features(board: &BoardState, us: usize, ours: &Attacks, theirs: &Attacks, out: &mut [i32; N]) {
+        let them = 1 - us;
+        let occ = board.all_pieces;
+        let t = &ATTACK_TABLES;
+        let pawns_us = board.pieces[us][Piece::Pawn as usize];
+        let pawns_them = board.pieces[them][Piece::Pawn as usize];
+        let their_non_king = board.color_bb[them] & !board.pieces[them][Piece::King as usize];
+        let their_nonpawn = their_non_king & !pawns_them;
+
+        // Squares the opponent defends firmly: by a pawn, or twice where we attack only once.
+        let strongly_protected = theirs.pawn | (theirs.double & !ours.double);
+        let defended = their_nonpawn & strongly_protected;
+        let weak = their_non_king & !strongly_protected & ours.all;
+
+        // Knights and bishops attacking pieces that are weak or firmly defended, and rooks attacking weak ones,
+        // counted by the kind of piece attacked.
+        let pc = |bb: Bitboard| count_bits(bb) as i32;
+        let (n_them, b_them) = (board.pieces[them][Piece::Knight as usize], board.pieces[them][Piece::Bishop as usize]);
+        let (r_them, q_them) = (board.pieces[them][Piece::Rook as usize], board.pieces[them][Piece::Queen as usize]);
+        let hit = (defended | weak) & (ours.knight | ours.bishop);
+        out[0] += pc(hit & pawns_them);
+        out[1] += pc(hit & (n_them | b_them));
+        out[2] += pc(hit & r_them);
+        out[3] += pc(hit & q_them);
+        let hit = weak & ours.rook;
+        out[4] += pc(hit & pawns_them);
+        out[5] += pc(hit & (n_them | b_them));
+        out[6] += pc(hit & (r_them | q_them));
+        if weak & ours.king != 0 {
+            out[7] += 1;
+        }
+
+        // Pawns attacking pieces: now (from squares that are safe), and after one safe pawn push.
+        let safe = !theirs.all | ours.all;
+        out[8] += count_bits(pawn_attacks_bb(pawns_us & safe, us) & their_nonpawn) as i32;
+        let up = |bb: Bitboard| if us == 0 { bb << 8 } else { bb >> 8 };
+        let third = if us == 0 { 0x0000_0000_00FF_0000u64 } else { 0x0000_FF00_0000_0000u64 };
+        let mut pushes = up(pawns_us) & !occ;
+        pushes |= up(pushes & third) & !occ;
+        pushes &= !theirs.pawn & safe;
+        out[9] += count_bits(pawn_attacks_bb(pushes, us) & their_nonpawn) as i32;
+
+        // Pieces that could attack the enemy queen next move from squares we can reach safely.
+        let mobility_area = !(pawns_us | board.pieces[us][Piece::King as usize]) & !theirs.pawn;
+        let their_queens = board.pieces[them][Piece::Queen as usize];
+        if count_bits(their_queens) == 1 {
+            let qs = their_queens.trailing_zeros() as u8;
+            let reach = mobility_area & !strongly_protected;
+            out[10] += count_bits(ours.knight & t.knight_attacks[qs as usize] & reach) as i32;
+            let sliders = (ours.bishop & t.get_bishop_attacks(qs, occ)) | (ours.rook & t.get_rook_attacks(qs, occ));
+            out[11] += count_bits(sliders & reach & ours.double) as i32;
+        }
+
+        // ---- piece placement ----
+        let all_pawns = pawns_us | pawns_them;
+        let king_sq = board.get_king_square(if us == 0 { Color::White } else { Color::Black });
+        let minors_bb = board.pieces[us][Piece::Knight as usize] | board.pieces[us][Piece::Bishop as usize];
+        // A pawn (of either colour) directly in front of the minor piece, from its own side's point of view.
+        let behind = if us == 0 { all_pawns >> 8 } else { all_pawns << 8 };
+        out[12] += count_bits(minors_bb & behind) as i32;
+        if let Some(k) = king_sq {
+            let mut minors = minors_bb;
+            while minors != 0 {
+                let (nb, sq) = pop_lsb(minors);
+                minors = nb;
+                out[13] += distance(sq.unwrap(), k);
+            }
+        }
+        let queens_any = board.pieces[0][Piece::Queen as usize] | board.pieces[1][Piece::Queen as usize];
+        let no_castling = board.castling_rights & if us == 0 { 3 } else { 12 } == 0;
+        let mut rooks = board.pieces[us][Piece::Rook as usize];
+        while rooks != 0 {
+            let (nb, sq) = pop_lsb(rooks);
+            rooks = nb;
+            let s = sq.unwrap();
+            let file_mask = FILE_A << (s % 8);
+            if file_mask & queens_any != 0 {
+                out[14] += 1;
+            }
+            // A rook boxed in on its own closed file, on the wrong side of its king.
+            if file_mask & pawns_us != 0 {
+                let mobility = count_bits(t.get_rook_attacks(s, occ) & mobility_area);
+                if mobility <= 3 {
+                    if let Some(k) = king_sq {
+                        let kf = k % 8;
+                        if (kf < 4) == ((s % 8) < kf) {
+                            out[15] += 1 + no_castling as i32;
+                        }
+                    }
+                }
+            }
+        }
+        let mut bishops = board.pieces[us][Piece::Bishop as usize];
+        while bishops != 0 {
+            let (nb, sq) = pop_lsb(bishops);
+            bishops = nb;
+            let s = sq.unwrap();
+            let rel_rank = if us == 0 { s / 8 } else { 7 - s / 8 };
+            if (3..=5).contains(&rel_rank) && (ours.pawn >> s) & 1 != 0 {
+                let attackable = PAWN_MASKS.passed_ahead[us][s as usize] & !(FILE_A << (s % 8));
+                if attackable & pawns_them == 0 {
+                    out[16] += 1;
+                }
+            }
+        }
+    }
+
+    /// Raw features, White minus Black.
+    pub fn features(board: &BoardState) -> [i32; N] {
+        features_from(board, &[attacks(board, 0), attacks(board, 1)])
+    }
+
+    pub(super) fn features_from(board: &BoardState, a: &[Attacks; 2]) -> [i32; N] {
+        let mut f = [0i32; N];
+        for us in 0..2usize {
+            let mut g = [0i32; N];
+            side_features(board, us, &a[us], &a[1 - us], &mut g);
+            let sign = if us == 0 { 1 } else { -1 };
+            for i in 0..N {
+                f[i] += sign * g[i];
+            }
+        }
+        f
+    }
+
+    #[cfg(test)]
+    pub(super) fn features_reference(board: &BoardState) -> [i32; N] {
+        let a = [attacks(board, 0), attacks(board, 1)];
+        let mut f = [0i32; N];
+        for us in 0..2usize {
+            let mut g = [0i32; N];
+            side_features_reference(board, us, &a[us], &a[1 - us], &mut g);
+            let sign = if us == 0 { 1 } else { -1 };
+            for i in 0..N {
+                f[i] += sign * g[i];
+            }
+        }
+        f
+    }
+
+    /// The optional threat / placement terms, tapered, in centipawns from White's point of view.
+    pub fn terms(board: &BoardState, phase: i32, mask: u32) -> i32 {
+        if mask & (EF_THREATS | EF_PLACEMENT) == 0 {
+            return 0;
+        }
+        terms_from(board, phase, mask, &[attacks(board, 0), attacks(board, 1)])
+    }
+
+    pub(super) fn terms_from(board: &BoardState, phase: i32, mask: u32, a: &[Attacks; 2]) -> i32 {
+        if mask & (EF_THREATS | EF_PLACEMENT) == 0 {
+            return 0;
+        }
+        let f = features_from(board, a);
+        let mut mg = 0;
+        let mut eg = 0;
+        for i in 0..N {
+            let on = if i < N_THREATS { mask & EF_THREATS != 0 } else { mask & EF_PLACEMENT != 0 };
+            if on {
+                mg += f[i] * WEIGHTS[i].0;
+                eg += f[i] * WEIGHTS[i].1;
+            }
+        }
+        (mg * phase + eg * (24 - phase)) / 24
+    }
+
+    /// [passed pawns (both sides), pawns (both sides), king outflanking, infiltration, pawns on both
+    /// flanks, no pieces left, almost unwinnable].
+    pub fn complexity_components(board: &BoardState) -> [i32; N_COMPLEXITY] {
+        let wp = board.pieces[0][Piece::Pawn as usize];
+        let bp = board.pieces[1][Piece::Pawn as usize];
+        let mut passed = 0;
+        let mut b = wp;
+        while b != 0 {
+            let (nb, sq) = pop_lsb(b);
+            b = nb;
+            if bp & PAWN_MASKS.passed_ahead[0][sq.unwrap() as usize] == 0 {
+                passed += 1;
+            }
+        }
+        let mut b = bp;
+        while b != 0 {
+            let (nb, sq) = pop_lsb(b);
+            b = nb;
+            if wp & PAWN_MASKS.passed_ahead[1][sq.unwrap() as usize] == 0 {
+                passed += 1;
+            }
+        }
+        let wk = board.get_king_square(Color::White).unwrap_or(4);
+        let bk = board.get_king_square(Color::Black).unwrap_or(60);
+        let outflanking = ((wk % 8) as i32 - (bk % 8) as i32).abs() - ((wk / 8) as i32 - (bk / 8) as i32).abs();
+        let infiltration = (wk / 8 > 3 || bk / 8 < 4) as i32;
+        let pawns = wp | bp;
+        let both_flanks = (pawns & 0x0F0F_0F0F_0F0F_0F0Fu64 != 0 && pawns & 0xF0F0_F0F0_F0F0_F0F0u64 != 0) as i32;
+        let mut pieces = 0u32;
+        for c in 0..2 {
+            for p in [Piece::Knight, Piece::Bishop, Piece::Rook, Piece::Queen] {
+                pieces += count_bits(board.pieces[c][p as usize]);
+            }
+        }
+        let unwinnable = (passed == 0 && outflanking < 0 && both_flanks == 0) as i32;
+        [passed, count_bits(pawns) as i32, outflanking, infiltration, both_flanks, (pieces == 0) as i32, unwinnable]
+    }
+
+    /// The side that is ahead gains (or, in a blocked pawnless position, loses) a few centipawns of
+    /// "initiative"; the adjustment can shrink a lead to zero but never flip its sign.
+    pub fn initiative(board: &BoardState, score: i32, phase: i32, mask: u32) -> i32 {
+        if mask & EF_INITIATIVE == 0 || score == 0 {
+            return score;
+        }
+        let c = complexity_components(board);
+        let mut complexity = COMPLEXITY_W[N_COMPLEXITY];
+        for k in 0..N_COMPLEXITY {
+            complexity += COMPLEXITY_W[k] * c[k];
+        }
+        let scaled = complexity * (24 - phase) / 24;
+        score + score.signum() * scaled.max(-score.abs())
+    }
+
+    /// How much of the endgame value of the leading side to remove (per mille), for three kinds of
+    /// drawish material: [opposite-coloured bishops, no pawns and a small edge, few pawns and a small edge].
+    pub fn scale_deficits(board: &BoardState, score: i32) -> [i32; 3] {
+        if score == 0 {
+            return [0; 3];
+        }
+        let strong = if score > 0 { 0 } else { 1 };
+        let weak = 1 - strong;
+        let count = |c: usize, p: Piece| count_bits(board.pieces[c][p as usize]) as i32;
+        let non_pawn = |c: usize| {
+            count(c, Piece::Knight) * 325 + count(c, Piece::Bishop) * 335 + count(c, Piece::Rook) * 500 + count(c, Piece::Queen) * 975
+        };
+        let edge = non_pawn(strong) - non_pawn(weak);
+        let pawns = count(strong, Piece::Pawn);
+        let square_colour = |c: usize| {
+            let s = board.pieces[c][Piece::Bishop as usize].trailing_zeros() as i32;
+            (s / 8 + s % 8) % 2
+        };
+        let opposite = count(0, Piece::Bishop) == 1 && count(1, Piece::Bishop) == 1 && square_colour(0) != square_colour(1);
+        let only_bishops = (0..2).all(|c| count(c, Piece::Knight) + count(c, Piece::Rook) + count(c, Piece::Queen) == 0);
+        let few = |cap: i32| (1000 - cap.min(64) * 1000 / 64).max(0);
+        let d_opposite = if opposite && only_bishops {
+            656
+        } else if opposite {
+            few(36 + 2 * pawns)
+        } else {
+            0
+        };
+        let d_pawnless = if !opposite && pawns == 0 && edge <= 350 { 750 } else { 0 };
+        let d_few = if !opposite && pawns > 0 && edge <= 350 { few(36 + 7 * pawns) } else { 0 };
+        [d_opposite, d_pawnless, d_few]
+    }
+
+    /// Drawish material shrinks the evaluation toward zero, in proportion to how much endgame is left.
+    pub fn scale(board: &BoardState, score: i32, phase: i32, mask: u32) -> i32 {
+        if mask & EF_SCALE == 0 || score == 0 {
+            return score;
+        }
+        let d = scale_deficits(board, score);
+        let mut total = 0;
+        for k in 0..3 {
+            total += SCALE_GAMMA[k] * d[k] / 100;
+        }
+        let total = (total * (24 - phase) / 24).clamp(0, 1000);
+        score - score * total / 1000
+    }
+}
+
 pub struct Evaluator;
 
 /// Per-thread evaluation cache keyed by the position hash.
@@ -360,10 +850,37 @@ impl Evaluator {
         if board.halfmove_clock >= 100 {
             return (0, false);
         }
-        eval_cache::get_or_compute(board.hash, || Self::evaluate_uncached(board))
+        // The evaluation depends on which optional terms are on, so the cache key must too.
+        let mask = EVAL_FEATURES.load(Ordering::Relaxed);
+        let key = if mask == 0 { board.hash } else { board.hash ^ (mask as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) };
+        eval_cache::get_or_compute(key, || Self::evaluate_masked(board, mask))
     }
 
-    fn evaluate_uncached(board: &BoardState) -> (i32, bool) {
+    /// Switch the optional classical-evaluation terms (`EF_*` bits) on or off.
+    pub fn set_features(mask: u32) {
+        EVAL_FEATURES.store(mask & EF_ALL, Ordering::Relaxed);
+    }
+
+    pub fn features() -> u32 {
+        EVAL_FEATURES.load(Ordering::Relaxed)
+    }
+
+    /// One line of raw numbers for the fitting scripts: the evaluation without the optional terms
+    /// (White's point of view), the phase, and every raw feature the optional terms are built from.
+    pub fn row(board: &BoardState) -> String {
+        let base = match Self::evaluate_masked(board, 0).0 {
+            s if board.side_to_move == Color::Black => -s,
+            s => s,
+        };
+        let phase = Self::game_phase(board);
+        let f = classical::features(board);
+        let c = classical::complexity_components(board);
+        let d = classical::scale_deficits(board, base);
+        let join = |v: &[i32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(",");
+        format!("ROW phase={} base={} f={} c={} d={}", phase, base, join(&f), join(&c), join(&d))
+    }
+
+    fn evaluate_masked(board: &BoardState, mask: u32) -> (i32, bool) {
         // Quick draw detection
         if board.is_insufficient_material() || board.halfmove_clock >= 100 {
             return (0, false);
@@ -379,8 +896,17 @@ impl Evaluator {
         // Positional evaluation
         score += Self::pawn_structure(board, phase) * w[1] / 100;
         // Attack maps are used by four terms; build them once per evaluation.
-        let white_attacks = build_attack_map(board, 0, &ATTACK_TABLES);
-        let black_attacks = build_attack_map(board, 1, &ATTACK_TABLES);
+        // With the classical terms on, the per-piece attack sets are built once and the combined maps
+        // taken from them (they are the same bitboards `build_attack_map` produces).
+        let shared = if mask & (EF_THREATS | EF_PLACEMENT) != 0 {
+            Some([classical::attacks(board, 0), classical::attacks(board, 1)])
+        } else {
+            None
+        };
+        let (white_attacks, black_attacks) = match &shared {
+            Some(a) => (a[0].all, a[1].all),
+            None => (build_attack_map(board, 0, &ATTACK_TABLES), build_attack_map(board, 1, &ATTACK_TABLES)),
+        };
         score += Self::piece_mobility_safe(board, phase, white_attacks, black_attacks) * w[2] / 100;
         score += Self::king_safety_advanced(board, phase) * w[3] / 100;
         score += Self::space_evaluation(board, phase, white_attacks, black_attacks) * w[4] / 100;
@@ -392,6 +918,15 @@ impl Evaluator {
         let (hanging_score, side_to_move_has_hanging_piece) =
             Self::hanging_piece_evaluation(board, white_attacks, black_attacks);
         score += hanging_score * w[10] / 100;
+
+        // Optional terms from the classical Stockfish evaluation (off unless enabled).
+        if mask != 0 {
+            if let Some(a) = &shared {
+                score += classical::terms_from(board, phase, mask, a);
+            }
+            score = classical::initiative(board, score, phase, mask);
+            score = classical::scale(board, score, phase, mask);
+        }
 
         // Return from side-to-move perspective, while preserving the tactical
         // danger signal for selective-search safeguards.
@@ -1956,6 +2491,65 @@ mod evaluation_regression_tests {
             engine.search_quiet(board, 6, None);
         }
         super::eval_cache::VERIFY.store(false, Ordering::SeqCst);
+    }
+
+    /// The classical terms are written once for "us" and subtracted, so they must flip sign exactly
+    /// when the colours are swapped.
+    #[test]
+    fn classical_terms_are_colour_symmetric() {
+        use super::classical;
+        for board in crate::movegen::random_playout_positions(600, 3).iter() {
+            let mirrored = BoardState::from_fen(&mirror_fen(&board.to_fen())).unwrap();
+            let f = classical::features(board);
+            let g = classical::features(&mirrored);
+            for i in 0..classical::N {
+                assert_eq!(f[i], -g[i], "feature {} differs in {}", classical::NAMES[i], board.to_fen());
+            }
+            let phase = Evaluator::game_phase(board);
+            assert_eq!(classical::terms(board, phase, EF_ALL), -classical::terms(&mirrored, phase, EF_ALL));
+            for s in [37, -250] {
+                assert_eq!(classical::initiative(board, s, phase, EF_ALL), -classical::initiative(&mirrored, -s, phase, EF_ALL));
+                assert_eq!(classical::scale(board, s, phase, EF_ALL), -classical::scale(&mirrored, -s, phase, EF_ALL));
+            }
+        }
+    }
+
+    /// The faster feature code must equal the original, and the attack sets it shares with the rest of
+    /// the evaluation must equal `build_attack_map`.
+    #[test]
+    fn fast_classical_features_equal_the_reference_and_share_the_attack_maps() {
+        use super::classical;
+        for board in crate::movegen::random_playout_positions(1500, 9).iter() {
+            assert_eq!(classical::features(board), classical::features_reference(board), "{}", board.to_fen());
+            for c in 0..2 {
+                assert_eq!(classical::attacks(board, c).all, build_attack_map(board, c, &ATTACK_TABLES), "{}", board.to_fen());
+            }
+        }
+    }
+
+    /// Hand-made positions where the answer is known.
+    #[test]
+    fn classical_terms_recognise_their_patterns() {
+        use super::classical;
+        // A white pawn on e5 attacks the black knight on d6 and cannot be attacked itself.
+        let b = BoardState::from_fen("4k3/8/3n4/4P3/8/8/8/4K3 w - - 0 1").unwrap();
+        assert_eq!(classical::features(&b)[8], 1);
+        // A knight with a pawn directly in front of it.
+        let b = BoardState::from_fen("4k3/8/8/4P3/4N3/8/8/4K3 w - - 0 1").unwrap();
+        assert_eq!(classical::features(&b)[12], 1);
+        // Opposite-coloured bishops shrink an advantage more than same-coloured ones (which still shrink
+        // it a little, as any small edge with very few pawns does).
+        let ocb = BoardState::from_fen("8/8/4k3/8/2p5/8/B2P2K1/4b3 w - - 0 1").unwrap();
+        let same = BoardState::from_fen("8/8/4k3/8/2p5/8/B2P2K1/5b2 w - - 0 1").unwrap();
+        let (o, m) = (classical::scale(&ocb, 100, 2, EF_SCALE), classical::scale(&same, 100, 2, EF_SCALE));
+        assert!(o < m && m < 100, "opposite {o}, same {m}");
+        // Plenty of material and pawns: nothing is scaled.
+        let busy = BoardState::from_fen("r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 12").unwrap();
+        assert_eq!(classical::scale(&busy, 100, 24, EF_SCALE), 100);
+        // The initiative adjustment never flips the sign of the evaluation.
+        for s in [1, 5, 40, -3, -90] {
+            assert!(classical::initiative(&ocb, s, 2, EF_INITIATIVE) * s >= 0);
+        }
     }
 
     #[test]
