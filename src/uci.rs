@@ -1,3 +1,4 @@
+use crate::adaptive::{self, AdaptiveConfig, OpponentModel, Plan};
 use crate::board::BoardState;
 use crate::difficulty::{catalog, CalibrationTable, DifficultyProfile, MAX_ELO, MIN_ELO};
 use crate::move_picker::choose_move_detailed;
@@ -65,6 +66,14 @@ pub struct UCIEngine {
     /// The running background ponder, if any. It holds an engine clone only while it exists,
     /// so `Arc::get_mut` on `search_engine` keeps working once `finish_search` has cleared it.
     ponder_slot: Arc<Mutex<Option<Pondering>>>,
+    /// `Adaptive`: play like the opponent but better (see `adaptive.rs`). Off by default; when on
+    /// it replaces `UCI_LimitStrength` for ordinary searches.
+    adaptive: bool,
+    adaptive_cfg: AdaptiveConfig,
+    /// What the engine has learned about the opponent in this game.
+    opponent: Arc<Mutex<OpponentModel>>,
+    /// Positions and moves of the last `position ... moves` command (only kept in adaptive mode).
+    history: Vec<(BoardState, Move)>,
 }
 
 /// Fixed positions for the `bench` command (node-count signature of the search).
@@ -99,6 +108,10 @@ impl UCIEngine {
             rng: Arc::new(Mutex::new(StdRng::from_entropy())),
             own_ponder: false,
             ponder_slot: Arc::new(Mutex::new(None)),
+            adaptive: false,
+            adaptive_cfg: AdaptiveConfig::default(),
+            opponent: Arc::new(Mutex::new(OpponentModel::new())),
+            history: Vec::new(),
         }
     }
 
@@ -153,6 +166,65 @@ impl UCIEngine {
                         profile.label.replace(' ', "_"), profile.target_elo, c.pick.kind, c.pick.rank, c.pick.loss_cp
                     );
                     println!("bestmove {}", c.mv.to_uci());
+                }
+                None => println!("bestmove 0000"),
+            }
+        });
+        self.current = Some(GoState {
+            handle,
+            release: Arc::new(Release::new()),
+            ponder_budget_ms: None,
+            pondering: false,
+        });
+    }
+
+    /// `go` in adaptive mode: learn from the opponent's last moves, pick a strength for this move
+    /// and play it. A full-strength plan runs the ordinary search with the normal time budget.
+    fn go_adaptive(&mut self, depth: u8, node_limit: u64, time_ms: Option<u64>) {
+        let engine = Arc::clone(&self.search_engine);
+        let board = self.board.clone();
+        let rng = Arc::clone(&self.rng);
+        let model = Arc::clone(&self.opponent);
+        let cfg = self.adaptive_cfg;
+        let history = std::mem::take(&mut self.history);
+        let handle = thread::spawn(move || {
+            let (plan, note) = {
+                let mut m = model.lock().unwrap();
+                m.sync(&engine, &board, &history);
+                (adaptive::plan(&m, &cfg), adaptive::describe(&m, &cfg))
+            };
+            println!("info string {}", note);
+            let (mv, after) = match plan {
+                Plan::Full => {
+                    engine.set_node_limit(node_limit);
+                    let result = engine.search(board.clone(), depth, time_ms);
+                    (result.best_move, None)
+                }
+                Plan::Limited(mut profile) => {
+                    profile.max_depth = profile.max_depth.min(depth.max(1));
+                    if node_limit > 0 {
+                        profile.node_budget = profile.node_budget.min(node_limit);
+                    }
+                    let chosen = {
+                        let m = model.lock().unwrap();
+                        let mut rng = rng.lock().unwrap();
+                        adaptive::choose_limited(&engine, &board, &profile, &m, &cfg, &mut *rng)
+                    };
+                    if let Some(c) = &chosen {
+                        if c.depth > 0 {
+                            println!("info depth {} score cp {} nodes {} pv {}", c.depth, c.best_score, c.nodes, c.mv.to_uci());
+                        }
+                    }
+                    (chosen.map(|c| c.mv), Some(profile))
+                }
+            };
+            let _ = after;
+            match mv {
+                Some(best) => {
+                    let mut next = board.clone();
+                    next.make_move(&best);
+                    model.lock().unwrap().set_after_own(next);
+                    println!("bestmove {}", best.to_uci());
                 }
                 None => println!("bestmove 0000"),
             }
@@ -348,6 +420,9 @@ impl UCIEngine {
         println!("option name BrilliancyMaxScore type spin default 300 min 0 max 600");
         println!("option name EvalFeatures type spin default 15 min 0 max 15");
         println!("option name FullBudget type check default false");
+        println!("option name Adaptive type check default false");
+        println!("option name AdaptiveMargin type spin default {} min 0 max 1000", adaptive::DEFAULT_MARGIN);
+        println!("option name AdaptiveStyle type spin default {} min 0 max {}", adaptive::DEFAULT_STYLE_BIAS, adaptive::STYLE_WINDOW_CP);
         println!("option name UCI_LimitStrength type check default false");
         println!("option name UCI_Elo type spin default {} min {} max {}", MAX_ELO, MIN_ELO, MAX_ELO);
         println!("option name Seed type spin default 0 min 0 max 9223372036854775807");
@@ -362,6 +437,8 @@ impl UCIEngine {
     fn ucinewgame(&mut self) {
         self.search_engine.new_game();
         self.board = BoardState::default();
+        self.opponent.lock().unwrap().reset();
+        self.history.clear();
         if self.seed != 0 {
             self.reseed(); // a seeded game replays the same selection sequence
         }
@@ -401,9 +478,13 @@ impl UCIEngine {
         }
 
         // Apply moves
+        self.history.clear();
         if move_idx < args.len() && args[move_idx] == "moves" {
             for move_str in &args[move_idx + 1..] {
                 if let Some(mv) = self.parse_uci_move(move_str) {
+                    if self.adaptive {
+                        self.history.push((self.board.clone(), mv));
+                    }
                     self.board.make_move(&mv);
                 } else if self.debug {
                     println!("info string Invalid move: {}", move_str);
@@ -592,6 +673,10 @@ impl UCIEngine {
         // Reduced strength applies to ordinary searches only; `go infinite` / `go ponder` stay full
         // strength (analysis). With the default settings `active_profile()` is `None` and the
         // code below is the unmodified full-strength path.
+        if !hold && self.adaptive {
+            self.go_adaptive(depth, node_limit, time_ms);
+            return;
+        }
         if !hold {
             if let Some(profile) = self.active_profile() {
                 self.go_limited(profile, depth, node_limit);
@@ -747,6 +832,20 @@ impl UCIEngine {
             }
             "fullbudget" => {
                 self.search_engine.set_full_budget(value.eq_ignore_ascii_case("true"));
+            }
+            "adaptive" => {
+                self.adaptive = value.eq_ignore_ascii_case("true");
+                self.history.clear();
+            }
+            "adaptivemargin" => {
+                if let Ok(v) = value.parse::<i32>() {
+                    self.adaptive_cfg.margin = v.clamp(0, 1000);
+                }
+            }
+            "adaptivestyle" => {
+                if let Ok(v) = value.parse::<i32>() {
+                    self.adaptive_cfg.style_bias = v.clamp(0, adaptive::STYLE_WINDOW_CP);
+                }
             }
             "uci_limitstrength" => {
                 self.limit_strength = value.eq_ignore_ascii_case("true");

@@ -40,6 +40,9 @@ thread, so `isready` and `stop` are answered while thinking. Extra commands: `pe
 | BrilliancyBias  | 30      | root tie-break (cp, 0-50) toward sound sacrifices; 0 disables it         |
 | BrilliancyMaxScore | 300  | highest search score (cp, 0-600) at which a sacrifice still gets that bonus |
 | EvalFeatures    | 15      | bitmask of extra evaluation terms, 0 = the previous evaluation (see "Classical evaluation terms") |
+| Adaptive        | false   | play like the opponent, but better (see "Adaptive mode")                 |
+| AdaptiveMargin  | 300     | levels above the estimated opponent level to play at (0-1000)           |
+| AdaptiveStyle   | 25      | style tie-break in cp among moves rated equal (0-40, 0 = off)           |
 | ClearHash       | -       | clear the transposition table                                            |
 
 ## Brilliant moves
@@ -78,6 +81,25 @@ Level 1-8 mirrors the fishnet configuration used by Lichess AI (skill, depth and
 plays against another UCI binary (`sf_match 0 <ms> <games> /path/to/other_engine`), which is the way to
 A/B two builds. Sixteen games cannot resolve small differences; use hundreds of games before trusting a
 change, and never quote a rating from a handful of games.
+
+## Adaptive mode
+
+`setoption name Adaptive value true` makes ordinary `go` searches adapt to the opponent (`go infinite` /
+`go ponder` stay full strength; `UCI_LimitStrength` is ignored while it is on).
+
+* **Strength.** Each opponent move is re-scored with a shallow search (depth 7, 80k nodes); the average
+  centipawn loss (recent moves weigh more, a prior covers the first moves, opening moves are skipped) is mapped to a
+  level on the same scale as `UCI_Elo`. The engine plays at that level plus `AdaptiveMargin`. Below level 2450 that is
+  an ordinary reduced-strength level (same blunder check as every level); at or above it the unmodified full-strength
+  search runs with the normal clock.
+* **Style.** For captures, checks, pawn moves and sacrifices the model compares what the opponent chose with what was
+  available; among moves the search rates within 40 cp of each other, `AdaptiveStyle` cp of bonus favour that style. It
+  cannot lift a clearly worse move. This part is weak, see CHANGES.md.
+* **Observation sources.** `position ... moves` history, and, for front ends that send only a FEN (such as the GUI), the
+  difference between the position left after the engine's own move and the position it is asked about now. A move is
+  never counted twice. `ucinewgame` resets the model. Each adaptive move prints `info string adaptive opponent_level ...`.
+* `AdaptiveMargin 0` plays at the opponent's level; larger values trade resemblance for win rate. Measured results,
+  limits (the estimate cannot resolve levels above about 1400) and the benchmark command are in CHANGES.md.
 
 ## Pondering
 

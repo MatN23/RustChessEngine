@@ -1,3 +1,4 @@
+mod adaptive;
 mod board;
 mod bitboard;
 mod brilliance;

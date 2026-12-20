@@ -24,6 +24,10 @@ name = "elo_bench"
 path = "src/elo_bench.rs"
 
 [[bin]]
+name = "adaptive_bench"
+path = "src/adaptive_bench.rs"
+
+[[bin]]
 name = "blunder_scan"
 path = "src/blunder_scan.rs"
 

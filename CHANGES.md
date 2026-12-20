@@ -1,3 +1,50 @@
+# Adaptive mode (`Adaptive`, `AdaptiveMargin`, `AdaptiveStyle`)
+
+New: `src/adaptive.rs` (opponent model, level plan, style tie-break), a small `choose_move_adjusted` hook in
+`move_picker.rs` (with no adjustment it is exactly the old function), UCI wiring in `uci.rs`, the `adaptive_bench`
+tool and four protocol tests. Off by default: with `Adaptive false` no code path changes (`bench 9` is still
+1,077,316 nodes; all 208 library, 21 protocol and 10 perft tests pass).
+
+Benchmark (`adaptive_bench`, in-process, 1 search thread per engine, 16 games per cell = 8 openings x both colours,
+50 ms/move for the full-strength search unless noted; opponents are this engine's own difficulty levels, because no
+external engine was available in the test sandbox, so none of this is an Elo claim against other programs):
+
+| adaptive (margin 300) vs | W-D-L | score | 95% interval |
+|---|---|---|---|
+| level 600  | 16-0-0 | 100% | 100-100 |
+| level 1000 | 16-0-0 | 100% | 100-100 |
+| level 1400 | 16-0-0 | 100% | 100-100 |
+| level 1800 | 14-2-0 | 93.8% | 85.6-100 |
+| level 2200, 500 ms/move, 8 games | 4-3-1 | 68.8% | 44.6-92.9 |
+| full strength (50 ms) | 4-7-5 | 46.9% | 28.6-65.2 |
+
+Controls: a fixed level against the same level scored 50.0, 43.8, 62.5, 68.8 and 37.5% at 600/1000/1400/1800/2200 (a
+coin flip, as it should be). Margin 0 against level 1000 scored 43.8%: with no margin it plays at the opponent's
+level. Margin sweep, 16 games each (opp 1000 / opp 1800): margin 0 43.8% / 71.9%, 150 84.4% / 53.1%, 300 100% / 90.6%,
+600 100% / 90.6%. Fixed full strength against level 2200 at 500 ms: 6-2-0 (87.5%, 8 games), so against a strong
+opponent adaptive wins clearly less often than just playing at full strength. The 600, 1000 and margin cells were run
+with the first version of the loss table; the final table only changes losses below 41 cp and the prior.
+Cost: 60-580 ms per adaptive move on one thread (level search plus ~80 ms to judge the opponent's last move).
+
+What is and is not shown:
+
+* Strength tracking works for opponents up to about level 1400: the estimate is 869 / 1126 / 1680 for true 600 /
+  1000 / 1400. Above that the shallow judge cannot separate the levels (mean capped loss: 400 111 cp, 800 74, 1000 46,
+  1200 41, 1400 22, 1600 18, 1800 13, 2000 20, 2200 11, full strength 10), and loss seen in real games was higher than in
+  calibration, so the table is deliberately set high; an estimate of 2005 for a true 1800 and 2073 for 2200 is as good
+  as it gets. Against strong opponents the result is "usually ahead", not "wins most of the time".
+* Style imitation is not demonstrated. With planted aggressive/passive opponents the opponent's own move rates barely
+  differed, the recovered weights did not match the planted ones, and `AdaptiveStyle 25` against `0` made no measurable
+  difference. It is a bounded tie-break, kept because it is harmless, not because it is proven.
+* Reduced levels are limited by node budget, not by the clock, so against a high level the full-strength branch only
+  keeps up if it gets a real time budget (50 ms was not enough against level 2200; 500 ms was).
+* Uncalibrated scale: levels are the engine's own targets (see `CalibrationStatus`), and the adaptive plan ignores any
+  `CalibrationFile`. Games are small; treat the intervals above as the claim.
+
+Reproduce: `cargo build --release --bin adaptive_bench`, then
+`adaptive_bench match --player adaptive --opp 1000 --games 16 --movetime 50`, `adaptive_bench calibrate --levels 400,800,1200`,
+`adaptive_bench style --level 1200 --games 24`.
+
 # Classical-evaluation terms behind `EvalFeatures` (default 15)
 
 New terms modelled on the classical Stockfish evaluation, all original Rust: threats, piece placement,

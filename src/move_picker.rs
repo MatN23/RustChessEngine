@@ -198,6 +198,23 @@ pub fn choose_move_detailed<R: Rng + ?Sized>(
     time_ms: Option<u64>,
     rng: &mut R,
 ) -> Option<Chosen> {
+    choose_move_adjusted(engine, board, profile, time_ms, rng, None)
+}
+
+/// Hook that may nudge the scores of already-scored root moves before the pick (used by the
+/// adaptive mode for its style tie-break). It never runs for full-strength profiles.
+pub type ScoreAdjust<'a> = &'a dyn Fn(&BoardState, &mut Vec<RootMoveScore>);
+
+/// [`choose_move_detailed`] with an optional score adjustment applied between root scoring and
+/// [`pick_move`]. With `None` it is exactly `choose_move_detailed`.
+pub fn choose_move_adjusted<R: Rng + ?Sized>(
+    engine: &SearchEngine,
+    board: &BoardState,
+    profile: &DifficultyProfile,
+    time_ms: Option<u64>,
+    rng: &mut R,
+    adjust: Option<ScoreAdjust>,
+) -> Option<Chosen> {
     let legal = MoveGenerator::generate_legal_moves(board);
     if legal.is_empty() {
         return None;
@@ -230,9 +247,13 @@ pub fn choose_move_detailed<R: Rng + ?Sized>(
     let node_budget = if profile.node_budget == 0 { 0 } else { profile.node_budget.max(MIN_NODE_BUDGET) };
     let window = profile.window_cp.clamp(0, MAX_BLUNDER_LOSS_CP);
     let scored = engine.score_root_moves(board, max_depth, node_budget, window);
-    let pick = pick_move(&scored.moves, profile, rng)?;
-    debug_assert!(legal.contains(&pick.mv));
     let best_score = scored.moves.first().map_or(0, |m| m.score);
+    let mut moves = scored.moves;
+    if let Some(f) = adjust {
+        f(board, &mut moves);
+    }
+    let pick = pick_move(&moves, profile, rng)?;
+    debug_assert!(legal.contains(&pick.mv));
     Some(Chosen { mv: pick.mv, pick, best_score, depth: scored.depth, nodes: scored.nodes })
 }
 

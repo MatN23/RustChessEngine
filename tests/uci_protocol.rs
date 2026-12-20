@@ -362,3 +362,77 @@ fn difficulties_reports_saved_calibration_but_never_for_maximum() {
     e.quit();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+// ---- adaptive mode ------------------------------------------------------------------------
+
+#[test]
+fn adaptive_is_off_by_default_and_prints_nothing_about_it() {
+    let mut e = Engine::start();
+    e.send("position startpos");
+    e.send("go depth 4");
+    // No "info string adaptive ..." line may appear before the bestmove.
+    loop {
+        let line = e.wait_for("", Duration::from_secs(10));
+        assert!(!line.contains("adaptive"), "unexpected: {line}");
+        if line.starts_with("bestmove") {
+            break;
+        }
+    }
+    e.quit();
+}
+
+#[test]
+fn adaptive_option_is_advertised() {
+    let mut e = Engine::start();
+    e.send("uci");
+    let mut seen = Vec::new();
+    loop {
+        let line = e.wait_for("", Duration::from_secs(5));
+        seen.push(line.clone());
+        if line == "uciok" {
+            break;
+        }
+    }
+    for name in ["Adaptive type check", "AdaptiveMargin type spin", "AdaptiveStyle type spin"] {
+        assert!(seen.iter().any(|l| l.contains(name)), "missing option {name}");
+    }
+    e.quit();
+}
+
+#[test]
+fn adaptive_plays_legal_moves_from_history_and_from_fens_only() {
+    let mut e = Engine::start();
+    e.send("setoption name Adaptive value true");
+    e.send("ucinewgame");
+    // History form: a full game prefix, the engine (White) to move after 12 plies.
+    e.send("position startpos moves e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5");
+    e.send("go depth 6");
+    let info = e.wait_for("info string adaptive", Duration::from_secs(30));
+    assert!(info.contains("opponent_level") && info.contains("target"), "{info}");
+    let best = e.wait_for("bestmove", Duration::from_secs(30));
+    assert_ne!(best, "bestmove 0000");
+
+    // FEN-only form (what the GUI sends): the engine's own move, then the opponent's reply.
+    e.send("ucinewgame");
+    e.send("position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    e.send("go depth 4");
+    let best = e.wait_for("bestmove", Duration::from_secs(30));
+    assert_ne!(best, "bestmove 0000");
+    e.send("position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1");
+    e.send("go depth 4");
+    let best = e.wait_for("bestmove", Duration::from_secs(30));
+    assert_ne!(best, "bestmove 0000");
+    e.quit();
+}
+
+#[test]
+fn adaptive_with_a_huge_margin_is_full_strength_and_mates_in_one() {
+    let mut e = Engine::start();
+    e.send("setoption name Adaptive value true");
+    e.send("setoption name AdaptiveMargin value 1000");
+    e.send("position fen 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1");
+    e.send("go movetime 200");
+    let best = e.wait_for("bestmove", Duration::from_secs(10));
+    assert_eq!(best, "bestmove d1d8");
+    e.quit();
+}
