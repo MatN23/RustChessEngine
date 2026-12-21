@@ -12,14 +12,16 @@
 //! style (`--opp-style aggressive|passive`). Games start from fixed openings, both colours.
 
 use chess_engine::adaptive::{self, AdaptiveConfig, OpponentModel, Plan, FEATURE_NAMES, NFEAT};
-use chess_engine::board::{BoardState, Color};
+use chess_engine::board::{BoardState, Color, Piece};
 use chess_engine::difficulty::DifficultyProfile;
 use chess_engine::move_picker::{choose_move_adjusted, choose_move_detailed};
-use chess_engine::movegen::{Move, MoveGenerator};
+use chess_engine::movegen::{Move, MoveGenerator, KING_CASTLE, QUEEN_CASTLE};
 use chess_engine::search::{RootMoveScore, SearchEngine};
 use rand::rngs::StdRng;
 use rand::SeedableRng;
 use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -45,6 +47,75 @@ enum Kind {
     Adaptive(AdaptiveConfig),
     Level(u32),
     Styled { level: u32, weights: [f64; NFEAT] },
+    /// An external UCI engine (Stockfish) at `UCI_Elo` (None = unrestricted).
+    Uci { path: String, elo: Option<u32>, net: Option<String> },
+}
+
+/// A UCI engine child process.
+struct UciProc {
+    child: Child,
+    stdin: ChildStdin,
+    out: BufReader<ChildStdout>,
+}
+
+impl UciProc {
+    fn start(path: &str, elo: Option<u32>, net: Option<&str>) -> UciProc {
+        let mut child = Command::new(path)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("start UCI engine");
+        let stdin = child.stdin.take().unwrap();
+        let out = BufReader::new(child.stdout.take().unwrap());
+        let mut p = UciProc { child, stdin, out };
+        p.send("uci");
+        p.wait("uciok");
+        p.send("setoption name Threads value 1");
+        p.send("setoption name Hash value 16");
+        if let Some(n) = net {
+            p.send(&format!("setoption name EvalFile value {n}"));
+            p.send("setoption name UseNNUE value true");
+        }
+        if let Some(e) = elo {
+            p.send("setoption name UCI_LimitStrength value true");
+            p.send(&format!("setoption name UCI_Elo value {e}"));
+        }
+        p.send("isready");
+        p.wait("readyok");
+        p.send("ucinewgame");
+        p
+    }
+    fn send(&mut self, line: &str) {
+        writeln!(self.stdin, "{line}").unwrap();
+        self.stdin.flush().unwrap();
+    }
+    fn wait(&mut self, prefix: &str) -> String {
+        let mut line = String::new();
+        loop {
+            line.clear();
+            if self.out.read_line(&mut line).unwrap() == 0 {
+                panic!("UCI engine exited while waiting for '{prefix}'");
+            }
+            if line.starts_with(prefix) {
+                return line.trim().to_string();
+            }
+        }
+    }
+    fn best(&mut self, fen: &str, movetime: u64) -> String {
+        self.send(&format!("position fen {fen}"));
+        self.send(&format!("go movetime {movetime}"));
+        let l = self.wait("bestmove");
+        l.split_whitespace().nth(1).unwrap_or("0000").to_string()
+    }
+}
+
+impl Drop for UciProc {
+    fn drop(&mut self) {
+        let _ = writeln!(self.stdin, "quit");
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
 }
 
 struct Player {
@@ -56,13 +127,44 @@ struct Player {
     /// Time spent choosing moves (ms) and moves chosen.
     spent_ms: f64,
     moves: u32,
+    uci: Option<UciProc>,
+    name: String,
+    /// Adaptive only: target level of each move and whether it was played at full strength.
+    targets: Vec<f64>,
+    full_moves: u32,
 }
 
 impl Player {
     fn new(kind: Kind, movetime: u64, seed: u64) -> Self {
         let engine = SearchEngine::new(1);
         engine.set_hash_size(16);
-        Player { kind, engine, model: OpponentModel::new(), rng: StdRng::seed_from_u64(seed), movetime, spent_ms: 0.0, moves: 0 }
+        let uci = match &kind {
+            Kind::Uci { path, elo, net } => Some(UciProc::start(path, *elo, net.as_deref())),
+            _ => None,
+        };
+        let name = match &kind {
+            Kind::Adaptive(c) => format!("RustChessEngine adaptive (margin {}, style {})", c.margin, c.style_bias),
+            Kind::Level(l) if *l >= 2500 => "RustChessEngine full strength".to_string(),
+            Kind::Level(l) => format!("RustChessEngine level {l}"),
+            Kind::Styled { level, .. } => format!("RustChessEngine level {level} (styled)"),
+            Kind::Uci { path, elo, net } => {
+                let base = if path.to_lowercase().contains("stockfish") { "Stockfish".to_string() } else { format!("uci:{}", path.rsplit('/').next().unwrap_or(path)) };
+                format!("{base}{}{}", elo.map(|e| format!(" UCI_Elo {e}")).unwrap_or_default(), net.as_ref().map(|n| format!(" +NNUE({})", n.rsplit('/').next().unwrap_or(n))).unwrap_or_default())
+            }
+        };
+        Player {
+            kind,
+            name,
+            engine,
+            model: OpponentModel::new(),
+            rng: StdRng::seed_from_u64(seed),
+            movetime,
+            spent_ms: 0.0,
+            moves: 0,
+            uci,
+            targets: Vec::new(),
+            full_moves: 0,
+        }
     }
 
     fn pick(&mut self, board: &BoardState) -> Option<Move> {
@@ -70,8 +172,12 @@ impl Player {
         let mv = match self.kind.clone() {
             Kind::Adaptive(cfg) => {
                 self.model.sync(&self.engine, board, &[]);
+                self.targets.push(adaptive::target_level(&self.model, &cfg));
                 match adaptive::plan(&self.model, &cfg) {
-                    Plan::Full => self.engine.search(board.clone(), 64, Some(self.movetime)).best_move,
+                    Plan::Full => {
+                        self.full_moves += 1;
+                        self.engine.search(board.clone(), 64, Some(self.movetime)).best_move
+                    }
                     Plan::Limited(p) => {
                         adaptive::choose_limited(&self.engine, board, &p, &self.model, &cfg, &mut self.rng).map(|c| c.mv)
                     }
@@ -80,6 +186,11 @@ impl Player {
             Kind::Level(l) => {
                 let profile = DifficultyProfile::for_target_elo(l);
                 choose_move_detailed(&self.engine, board, &profile, Some(self.movetime), &mut self.rng).map(|c| c.mv)
+            }
+            Kind::Uci { .. } => {
+                let fen = board.to_fen();
+                let best = self.uci.as_mut().unwrap().best(&fen, self.movetime);
+                MoveGenerator::generate_legal_moves(board).into_iter().find(|m| m.to_uci() == best)
             }
             Kind::Styled { level, weights } => {
                 let profile = DifficultyProfile::for_target_elo(level);
@@ -97,6 +208,68 @@ impl Player {
         }
         mv
     }
+}
+
+/// Standard algebraic notation for `mv` in `board`.
+fn san(board: &BoardState, mv: &Move) -> String {
+    let uci = mv.to_uci();
+    let (from_sq, to_sq) = (&uci[0..2], &uci[2..4]);
+    let piece = board.piece_at(mv.from).map(|(p, _)| p).unwrap_or(Piece::Pawn);
+    let mut out = String::new();
+    if mv.flags == KING_CASTLE {
+        out.push_str("O-O");
+    } else if mv.flags == QUEEN_CASTLE {
+        out.push_str("O-O-O");
+    } else if piece == Piece::Pawn {
+        if mv.is_capture() {
+            out.push_str(&from_sq[0..1]);
+            out.push('x');
+        }
+        out.push_str(to_sq);
+        if let Some(p) = mv.promotion_piece() {
+            out.push('=');
+            out.push(match p {
+                Piece::Queen => 'Q',
+                Piece::Rook => 'R',
+                Piece::Bishop => 'B',
+                _ => 'N',
+            });
+        }
+    } else {
+        out.push(match piece {
+            Piece::Knight => 'N',
+            Piece::Bishop => 'B',
+            Piece::Rook => 'R',
+            Piece::Queen => 'Q',
+            _ => 'K',
+        });
+        let rivals: Vec<String> = MoveGenerator::generate_legal_moves(board)
+            .into_iter()
+            .filter(|m| m.to == mv.to && m.from != mv.from && board.piece_at(m.from).map(|(p, _)| p) == Some(piece))
+            .map(|m| m.to_uci()[0..2].to_string())
+            .collect();
+        if !rivals.is_empty() {
+            let same_file = rivals.iter().any(|r| r[0..1] == from_sq[0..1]);
+            let same_rank = rivals.iter().any(|r| r[1..2] == from_sq[1..2]);
+            if !same_file {
+                out.push_str(&from_sq[0..1]);
+            } else if !same_rank {
+                out.push_str(&from_sq[1..2]);
+            } else {
+                out.push_str(from_sq);
+            }
+        }
+        if mv.is_capture() {
+            out.push('x');
+        }
+        out.push_str(to_sq);
+    }
+    let mut child = board.clone();
+    child.make_move(mv);
+    if child.is_in_check(child.side_to_move) {
+        out.push(if MoveGenerator::generate_legal_moves(&child).is_empty() { '#' } else { '+' });
+    }
+    out
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -137,19 +310,41 @@ struct GameResult {
     moves: u32,
     first_rates: StyleRates,
     second_rates: StyleRates,
-    /// Mean capped losses of second player's analysed moves (calibration).
+    /// Capped losses of each player's analysed moves (calibration / move quality).
+    first_losses: Vec<f64>,
     second_losses: Vec<f64>,
+    first_targets: Vec<f64>,
+    first_full: u32,
+    /// For PGN output.
+    white: String,
+    black: String,
+    san: Vec<String>,
+    termination: String,
+    result_tag: &'static str,
 }
 
-fn play_game(first: &mut Player, second: &mut Player, opening: &str, first_is_white: bool, probe: Option<&mut OpponentModel>, probe_engine: Option<&SearchEngine>) -> GameResult {
+/// Analyser used to judge the moves of both players with the same shallow search.
+struct Probes {
+    first: OpponentModel,
+    second: OpponentModel,
+    engine: SearchEngine,
+}
+
+fn play_game(first: &mut Player, second: &mut Player, opening: &str, first_is_white: bool, probes: Option<&mut Probes>) -> GameResult {
     let mut board = BoardState::default();
+    let mut san_moves: Vec<String> = Vec::new();
     for u in opening.split_whitespace() {
-        board.make_move_uci(u).expect("opening move legal");
+        let m = MoveGenerator::generate_legal_moves(&board)
+            .into_iter()
+            .find(|m| m.to_uci() == u)
+            .expect("opening move legal");
+        san_moves.push(san(&board, &m));
+        board.make_move(&m);
     }
     let mut plies = opening.split_whitespace().count();
     let mut first_rates = StyleRates::default();
     let mut second_rates = StyleRates::default();
-    let mut probe = probe;
+    let mut probes = probes;
     let result = loop {
         if let Some(o) = outcome(&board, plies) {
             break o;
@@ -167,14 +362,28 @@ fn play_game(first: &mut Player, second: &mut Player, opening: &str, first_is_wh
                 rates.chosen[i] += f[i] as u8 as f64;
             }
         }
-        if !first_to_move {
-            if let (Some(p), Some(e)) = (probe.as_deref_mut(), probe_engine) {
-                p.observe(e, &board, mv);
-            }
+        if let Some(p) = probes.as_deref_mut() {
+            let model = if first_to_move { &mut p.first } else { &mut p.second };
+            model.observe(&p.engine, &board, mv);
         }
+        san_moves.push(san(&board, &mv));
         board.make_move(&mv);
         plies += 1;
     };
+    let termination = if MoveGenerator::generate_legal_moves(&board).is_empty() {
+        if board.is_in_check(board.side_to_move) { "checkmate" } else { "stalemate" }
+    } else if plies >= MAX_PLIES {
+        "move limit (240 plies)"
+    } else {
+        "draw by repetition, 50-move rule or insufficient material"
+    }
+    .to_string();
+    let result_tag = match result {
+        Outcome::WhiteWin => "1-0",
+        Outcome::BlackWin => "0-1",
+        Outcome::Draw => "1/2-1/2",
+    };
+    let (white, black) = if first_is_white { (first.name.clone(), second.name.clone()) } else { (second.name.clone(), first.name.clone()) };
     let score = match (result, first_is_white) {
         (Outcome::Draw, _) => 0.5,
         (Outcome::WhiteWin, true) | (Outcome::BlackWin, false) => 1.0,
@@ -193,7 +402,15 @@ fn play_game(first: &mut Player, second: &mut Player, opening: &str, first_is_wh
         moves: first.moves,
         first_rates,
         second_rates,
-        second_losses: probe.map(|p| p.raw_losses().to_vec()).unwrap_or_default(),
+        first_losses: probes.as_deref().map(|p| p.first.raw_losses().to_vec()).unwrap_or_default(),
+        second_losses: probes.as_deref().map(|p| p.second.raw_losses().to_vec()).unwrap_or_default(),
+        first_targets: first.targets.clone(),
+        first_full: first.full_moves,
+        white,
+        black,
+        san: san_moves,
+        termination,
+        result_tag,
     }
 }
 
@@ -228,6 +445,11 @@ fn kind_from(spec: &str, args: &Args) -> Kind {
         Kind::Adaptive(AdaptiveConfig { margin: args.num("margin", adaptive::DEFAULT_MARGIN), style_bias: args.num("style", adaptive::DEFAULT_STYLE_BIAS) })
     } else if spec == "max" {
         Kind::Level(2500)
+    } else if let Some(rest) = spec.strip_prefix("uci:") {
+        // uci:PATH[@ELO][+NETFILE]
+        let (rest, net) = match rest.split_once('+') { Some((a, b)) => (a, Some(b.to_string())), None => (rest, None) };
+        let (path, elo) = match rest.split_once('@') { Some((a, b)) => (a, Some(b.parse().expect("@ELO"))), None => (rest, None) };
+        Kind::Uci { path: path.to_string(), elo, net }
     } else if let Some(n) = spec.strip_prefix("level:") {
         Kind::Level(n.parse().expect("level:N"))
     } else {
@@ -247,7 +469,7 @@ fn planted(name: &str) -> [f64; NFEAT] {
 /// Runs `games` games in parallel; `mk` builds the two players for game `i` (index decides colour).
 fn run_games<F>(games: usize, workers: usize, mk: F) -> Vec<GameResult>
 where
-    F: Fn(usize) -> (Player, Player, Option<(OpponentModel, SearchEngine)>) + Send + Sync + 'static,
+    F: Fn(usize) -> (Player, Player, Option<Probes>) + Send + Sync + 'static,
 {
     let mk = Arc::new(mk);
     let next = Arc::new(Mutex::new(0usize));
@@ -268,8 +490,8 @@ where
             let opening = OPENINGS[(i / 2) % OPENINGS.len()];
             let first_is_white = i % 2 == 0;
             let r = match probe {
-                Some((mut m, e)) => play_game(&mut a, &mut b, opening, first_is_white, Some(&mut m), Some(&e)),
-                None => play_game(&mut a, &mut b, opening, first_is_white, None, None),
+                Some(mut p) => play_game(&mut a, &mut b, opening, first_is_white, Some(&mut p)),
+                None => play_game(&mut a, &mut b, opening, first_is_white, None),
             };
             eprintln!("game {} done: score {} plies {}", i + 1, r.score, r.plies);
             out.lock().unwrap().push((i, r));
@@ -281,6 +503,37 @@ where
     let mut v = Arc::try_unwrap(out).ok().unwrap().into_inner().unwrap();
     v.sort_by_key(|(i, _)| *i);
     v.into_iter().map(|(_, r)| r).collect()
+}
+
+fn pgn(r: &GameResult, round: usize, opening: &str) -> String {
+    let mut out = String::new();
+    out.push_str("[Event \"adaptive_bench\"]\n[Site \"-\"]\n");
+    out.push_str(&format!("[Round \"{round}\"]\n[White \"{}\"]\n[Black \"{}\"]\n[Result \"{}\"]\n", r.white, r.black, r.result_tag));
+    out.push_str(&format!("[Termination \"{}\"]\n[PlyCount \"{}\"]\n", r.termination, r.san.len()));
+    out.push_str(&format!("[Annotator \"first {} plies are a fixed opening: {}\"]\n\n", opening.split_whitespace().count(), opening));
+    let mut text = String::new();
+    for (i, m) in r.san.iter().enumerate() {
+        if i % 2 == 0 {
+            text.push_str(&format!("{}. ", i / 2 + 1));
+        }
+        text.push_str(m);
+        text.push(' ');
+    }
+    text.push_str(r.result_tag);
+    // Wrap at 80 columns.
+    let mut line = String::new();
+    for w in text.split(' ') {
+        if line.len() + w.len() + 1 > 80 {
+            out.push_str(line.trim_end());
+            out.push('\n');
+            line.clear();
+        }
+        line.push_str(w);
+        line.push(' ');
+    }
+    out.push_str(line.trim_end());
+    out.push_str("\n\n");
+    out
 }
 
 fn elo(s: f64) -> f64 {
@@ -318,12 +571,75 @@ fn main() {
             let opp: u32 = args.num("opp", 1200);
             let style = args.str("opp-style", "");
             let pk = kind_from(&player, &args);
-            let ok = if style.is_empty() { Kind::Level(opp) } else { Kind::Styled { level: opp, weights: planted(&style) } };
+            let sf_path = args.str("sf", "");
+            let sf_elo: u32 = args.num("sf-elo", 0);
+            let probe = args.str("probe", "") == "true";
+            let opp_spec = args.str("opp-spec", "");
+            let ok = if !opp_spec.is_empty() {
+                kind_from(&opp_spec, &args)
+            } else if !sf_path.is_empty() {
+                Kind::Uci { path: sf_path.clone(), elo: if sf_elo == 0 { None } else { Some(sf_elo) }, net: None }
+            } else if style.is_empty() {
+                Kind::Level(opp)
+            } else {
+                Kind::Styled { level: opp, weights: planted(&style) }
+            };
             let pk2 = pk.clone();
             let rs = run_games(games, workers, move |i| {
-                (Player::new(pk2.clone(), movetime, seed * 1000 + i as u64), Player::new(ok.clone(), movetime, seed * 7000 + i as u64), None)
+                let probes = probe.then(|| {
+                    let e = SearchEngine::new(1);
+                    e.set_hash_size(16);
+                    Probes { first: OpponentModel::new(), second: OpponentModel::new(), engine: e }
+                });
+                (Player::new(pk2.clone(), movetime, seed * 1000 + i as u64), Player::new(ok.clone(), movetime, seed * 7000 + i as u64), probes)
             });
-            summary(&format!("{player} vs level {opp}{}", if style.is_empty() { String::new() } else { format!(" ({style})") }), &rs);
+            let opp_label = if !opp_spec.is_empty() {
+                opp_spec.clone()
+            } else if !sf_path.is_empty() {
+                if sf_elo == 0 { "Stockfish 17.1 (unrestricted)".to_string() } else { format!("Stockfish 17.1 UCI_Elo {sf_elo}") }
+            } else {
+                format!("level {opp}{}", if style.is_empty() { String::new() } else { format!(" ({style})") })
+            };
+            summary(&format!("{player} vs {opp_label}"), &rs);
+            let pgn_prefix = args.str("pgn", "");
+            if !pgn_prefix.is_empty() {
+                // Scores are from the tested player's side: 1.0 win, 0.5 draw, 0.0 loss.
+                let (mut all, mut draws, mut wins, mut keep) = (String::new(), String::new(), String::new(), String::new());
+                for (i, r) in rs.iter().enumerate() {
+                    let text = pgn(r, i + 1, OPENINGS[(i / 2) % OPENINGS.len()]);
+                    all.push_str(&text);
+                    if r.score == 0.5 {
+                        draws.push_str(&text);
+                    }
+                    if r.score == 1.0 {
+                        wins.push_str(&text);
+                    }
+                    if r.score >= 0.5 {
+                        keep.push_str(&text);
+                    }
+                }
+                std::fs::write(format!("{pgn_prefix}_all.pgn"), all).unwrap();
+                std::fs::write(format!("{pgn_prefix}_draws.pgn"), draws).unwrap();
+                std::fs::write(format!("{pgn_prefix}_wins.pgn"), wins).unwrap();
+                std::fs::write(format!("{pgn_prefix}_draws_and_wins.pgn"), keep).unwrap();
+            }
+            if probe {
+                let mean = |v: Vec<f64>| if v.is_empty() { f64::NAN } else { v.iter().sum::<f64>() / v.len() as f64 };
+                let a: Vec<f64> = rs.iter().flat_map(|r| r.first_losses.iter().copied()).collect();
+                let b: Vec<f64> = rs.iter().flat_map(|r| r.second_losses.iter().copied()).collect();
+                println!("  own-move quality (mean capped loss, cp; lower = stronger): {player} {:.1} ({} moves), opponent {:.1} ({} moves)", mean(a.clone()), a.len(), mean(b.clone()), b.len());
+            }
+            if matches!(pk, Kind::Adaptive(_)) {
+                let t: Vec<f64> = rs.iter().flat_map(|r| r.first_targets.iter().copied()).collect();
+                let full: u32 = rs.iter().map(|r| r.first_full).sum();
+                let mut sorted = t.clone();
+                sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                let q = |f: f64| sorted[((sorted.len() - 1) as f64 * f) as usize];
+                println!(
+                    "  plan: {} moves, {:.1}% at full strength, target level mean {:.0} (min {:.0}, median {:.0}, max {:.0})",
+                    t.len(), full as f64 / t.len() as f64 * 100.0, t.iter().sum::<f64>() / t.len() as f64, q(0.0), q(0.5), q(1.0)
+                );
+            }
             if matches!(pk, Kind::Adaptive(_)) {
                 let ests: Vec<f64> = rs.iter().filter_map(|r| r.est_level).collect();
                 let mean = ests.iter().sum::<f64>() / ests.len() as f64;
@@ -342,7 +658,7 @@ fn main() {
                     (
                         Player::new(Kind::Level(control), movetime, seed * 1000 + i as u64),
                         Player::new(Kind::Level(lvl), movetime, seed * 7000 + i as u64),
-                        Some((OpponentModel::new(), e)),
+                        Some(Probes { first: OpponentModel::new(), second: OpponentModel::new(), engine: e }),
                     )
                 });
                 let all: Vec<f64> = rs.iter().flat_map(|r| r.second_losses.iter().copied()).collect();

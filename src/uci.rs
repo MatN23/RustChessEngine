@@ -386,6 +386,7 @@ impl UCIEngine {
             "d" => self.display(),
             "perft" => self.perft_cmd(&parts[1..]),
             "evalterms" => crate::eval::Evaluator::debug_terms(&self.board),
+            "eval" => println!("info string static eval {} (side to move, cp)", crate::eval::Evaluator::evaluate(&self.board)),
             "evalrow" => println!("{}", crate::eval::Evaluator::row(&self.board)),
             _ => {
                 if self.debug {
@@ -420,6 +421,8 @@ impl UCIEngine {
         println!("option name BrilliancyMaxScore type spin default 300 min 0 max 600");
         println!("option name EvalFeatures type spin default 15 min 0 max 15");
         println!("option name FullBudget type check default false");
+        println!("option name UseNNUE type check default false");
+        println!("option name EvalFile type string default <empty>");
         println!("option name Adaptive type check default false");
         println!("option name AdaptiveMargin type spin default {} min 0 max 1000", adaptive::DEFAULT_MARGIN);
         println!("option name AdaptiveStyle type spin default {} min 0 max {}", adaptive::DEFAULT_STYLE_BIAS, adaptive::STYLE_WINDOW_CP);
@@ -774,6 +777,15 @@ impl UCIEngine {
         let value = args[value_idx + 1];
 
         match name.as_str() {
+            "evalfile" => match crate::nnue::load_file(value) {
+                Ok(()) => println!("info string NNUE loaded from {value}"),
+                Err(e) => println!("info string NNUE load failed: {e}"),
+            },
+            "usennue" => {
+                if let Err(e) = crate::nnue::set_enabled(value == "true") {
+                    println!("info string UseNNUE: {e}");
+                }
+            }
             "hash" => {
                 if let Ok(size_mb) = value.parse::<usize>() {
                     self.search_engine.set_hash_size(size_mb);

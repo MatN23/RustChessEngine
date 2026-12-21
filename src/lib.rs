@@ -2,6 +2,7 @@
 //! The UCI, Lichess, match and analysis binaries each pull in the modules they need.
 
 pub mod adaptive;
+pub mod nnue;
 pub mod bench;
 pub mod bitboard;
 pub mod brilliance;

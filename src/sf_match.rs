@@ -13,6 +13,7 @@ mod bitboard;
 mod brilliance;
 mod board;
 mod eval;
+mod nnue;
 mod movegen;
 mod opening_book;
 mod search;

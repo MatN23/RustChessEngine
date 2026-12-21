@@ -235,3 +235,15 @@ i.e. no measurable strength change (about 5-10% slower on the depth-7 benchmark)
 - UCI `go` is synchronous: `go infinite` cannot be stopped.
 - Default Threads=4 regardless of core count; eval is not incremental; some eval terms
   untuned (mobility counts pawn-attacked squares if defended; duplicate material constants).
+
+## NNUE experiment (net trained on 378k self-play positions, 100 ms/move, 1 thread each)
+
+| match | result |
+|---|---|
+| net, blended targets (lambda 0.7) vs handcrafted eval | 6-7-83, 9.9% (about -384 Elo) |
+| net, pure score targets (lambda 1.0) vs handcrafted eval | 22-17-57, 31.8% (about -133 Elo) |
+| handcrafted eval vs Stockfish 17.1 UCI_Elo 2500 | 30-7-11, 69.8% |
+| net (lambda 1.0) vs Stockfish 17.1 UCI_Elo 2500 | 15-17-16, 49.0% |
+
+Static-eval error against search-score labels (400 positions): handcrafted 79 cp mean, net 69 cp.
+Speed is unchanged (about 462k vs 466k nps in `bench 9`). Not enabled by default.

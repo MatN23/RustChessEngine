@@ -852,7 +852,10 @@ impl Evaluator {
         }
         // The evaluation depends on which optional terms are on, so the cache key must too.
         let mask = EVAL_FEATURES.load(Ordering::Relaxed);
-        let key = if mask == 0 { board.hash } else { board.hash ^ (mask as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) };
+        let mut key = if mask == 0 { board.hash } else { board.hash ^ (mask as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) };
+        if crate::nnue::active() {
+            key ^= 0xA5A5_5A5A_C3C3_3C3C;
+        }
         eval_cache::get_or_compute(key, || Self::evaluate_masked(board, mask))
     }
 
@@ -886,8 +889,17 @@ impl Evaluator {
             return (0, false);
         }
 
+        // Network evaluation replaces the classical sum; the tactical flag still comes from the
+        // attack maps so the search's pruning safeguards behave the same.
+        if let Some(score) = crate::nnue::evaluate(board) {
+            let wa = build_attack_map(board, 0, &ATTACK_TABLES);
+            let ba = build_attack_map(board, 1, &ATTACK_TABLES);
+            let (_, hanging) = Self::hanging_piece_evaluation(board, wa, ba);
+            return (score.clamp(-20000, 20000), hanging);
+        }
+
         let phase = Self::game_phase(board);
-        
+
         // Core evaluation components
         let (mg_score, eg_score) = Self::material_and_pst(board);
         let w = &EVAL_WEIGHTS;

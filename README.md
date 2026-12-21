@@ -120,3 +120,25 @@ outposts), bit 4 initiative (a leader gains in open, pawn-rich endgames and lose
 zero), bit 8 drawish-endgame scaling (opposite-coloured bishops, few pawns and a small edge).
 `setoption name EvalFeatures value 0` restores the previous evaluation exactly (`bench 9` = 1,061,166 nodes).
 The UCI command `evalrow` prints the raw feature values for the fitting scripts.
+
+## NNUE (experimental)
+
+A small quantised network (768 inputs -> 256 per side -> 1, clipped ReLU) can replace the
+handcrafted evaluation. It is **off by default**. UCI options: `EvalFile <path>` loads a net,
+`UseNNUE true` switches it on (the engine prints `info string NNUE loaded ...`).
+
+Train your own:
+
+```
+cargo build --release --bin nnue_datagen
+./target/release/nnue_datagen --out data.bin --games 100000 --nodes 8000 --workers 4 --limit-positions 5000000
+python3 tools/train_nnue.py data.bin --out net.nnue --hidden 256 --epochs 60 --lambda 1.0   # needs numpy
+```
+
+`--lambda 1.0` (pure search-score targets) matters: blending game results in distorted the
+centipawn scale and cost about 250 Elo. To compare against the handcrafted eval use
+`adaptive_bench match --player "uci:./chess_uci+net.nnue" --opp-spec "uci:./chess_uci"`
+(`uci:PATH[@ELO][+NETFILE]`, also usable with `--sf`).
+
+The net bundled results in CHANGES.md are weaker than the handcrafted eval: it was trained on
+only ~380k positions. Expect NNUE to pay off with tens of millions.

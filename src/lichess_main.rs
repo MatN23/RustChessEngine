@@ -12,6 +12,7 @@ mod bitboard;
 mod brilliance;
 mod board;
 mod eval;
+mod nnue;
 mod lichess;
 mod movegen;
 mod opening_book;

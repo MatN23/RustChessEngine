@@ -1,4 +1,5 @@
 mod adaptive;
+mod nnue;
 mod board;
 mod bitboard;
 mod brilliance;

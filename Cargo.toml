@@ -53,3 +53,6 @@ strip = true
 
 [profile.dev]
 opt-level = 1
+[[bin]]
+name = "nnue_datagen"
+path = "src/nnue_datagen.rs"
