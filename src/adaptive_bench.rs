@@ -5,6 +5,10 @@
 //!                          [--margin M] [--style B] [--workers W] [--seed S]
 //! adaptive_bench calibrate --levels 400,800,... [--games G]       fit mean loss -> level
 //! adaptive_bench style     [--games G] [--level N]                 planted-style recovery/imitation
+//! adaptive_bench gen-openings --out FILE [--count 4000] [--plies 8] [--maxcp 120] [--depth 7]
+//!                          [--workers W] [--seed S]            quiet, balanced, de-duplicated openings
+//! adaptive_bench match ... [--openings FILE] [--sprt ELO0,ELO1[,ALPHA,BETA]]
+//!                          opening file (one UCI move line each); stop early when the SPRT decides
 //! ```
 //!
 //! Everything runs in-process with one search thread per engine. Opponents are the engine's own
@@ -22,7 +26,8 @@ use rand::SeedableRng;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 const OPENINGS: [&str; 12] = [
@@ -41,6 +46,63 @@ const OPENINGS: [&str; 12] = [
 ];
 
 const MAX_PLIES: usize = 240;
+
+/// Openings loaded with `--openings FILE`; the built-in 12 are used when absent.
+static OPENING_FILE: OnceLock<Vec<String>> = OnceLock::new();
+
+/// Opening for game `i`; games 2k and 2k+1 share an opening (colours swapped).
+fn opening_for(i: usize) -> &'static str {
+    match OPENING_FILE.get() {
+        Some(v) if !v.is_empty() => &v[(i / 2) % v.len()],
+        _ => OPENINGS[(i / 2) % OPENINGS.len()],
+    }
+}
+
+/// Elo -> expected score (logistic).
+fn expected_score(elo: f64) -> f64 {
+    1.0 / (1.0 + 10f64.powf(-elo / 400.0))
+}
+
+/// Normal-approximation SPRT log-likelihood ratio of H1 (elo1) against H0 (elo0) for a trinomial
+/// win/draw/loss record, as used by fishtest's GSPRT.
+fn sprt_llr(w: f64, d: f64, l: f64, elo0: f64, elo1: f64) -> f64 {
+    let n = w + d + l;
+    if n < 2.0 {
+        return 0.0;
+    }
+    let m = (w + 0.5 * d) / n;
+    let var = (w * (1.0 - m).powi(2) + d * (0.5 - m).powi(2) + l * m * m) / n;
+    if var <= 0.0 {
+        return 0.0;
+    }
+    let (s0, s1) = (expected_score(elo0), expected_score(elo1));
+    n * (s1 - s0) * (2.0 * m - s0 - s1) / (2.0 * var)
+}
+
+#[derive(Clone, Copy)]
+struct Sprt {
+    elo0: f64,
+    elo1: f64,
+    lower: f64,
+    upper: f64,
+}
+
+impl Sprt {
+    fn parse(spec: &str) -> Option<Sprt> {
+        let v: Vec<f64> = spec.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+        if v.len() < 2 {
+            return None;
+        }
+        let (alpha, beta) = (v.get(2).copied().unwrap_or(0.05), v.get(3).copied().unwrap_or(0.05));
+        Some(Sprt { elo0: v[0], elo1: v[1], lower: (beta / (1.0 - alpha)).ln(), upper: ((1.0 - beta) / alpha).ln() })
+    }
+    fn llr(&self, scores: &[f64]) -> f64 {
+        let w = scores.iter().filter(|&&x| x == 1.0).count() as f64;
+        let d = scores.iter().filter(|&&x| x == 0.5).count() as f64;
+        let l = scores.iter().filter(|&&x| x == 0.0).count() as f64;
+        sprt_llr(w, d, l, self.elo0, self.elo1)
+    }
+}
 
 #[derive(Clone)]
 enum Kind {
@@ -102,6 +164,32 @@ impl UciProc {
             }
         }
     }
+    /// Analyse `fen`: (score in centipawns for the side to move, best move). Mate scores are mapped to +-(10000 - plies).
+    fn eval(&mut self, fen: &str, movetime: u64) -> (Option<i32>, String) {
+        self.send(&format!("position fen {fen}"));
+        self.send(&format!("go movetime {movetime}"));
+        let mut score: Option<i32> = None;
+        loop {
+            let mut line = String::new();
+            if self.out.read_line(&mut line).unwrap() == 0 {
+                panic!("UCI engine exited during analysis");
+            }
+            let t: Vec<&str> = line.split_whitespace().collect();
+            if t.first() == Some(&"info") {
+                if let Some(i) = t.iter().position(|x| *x == "score") {
+                    let v: i32 = t.get(i + 2).and_then(|x| x.parse().ok()).unwrap_or(0);
+                    match t.get(i + 1) {
+                        Some(&"cp") => score = Some(v),
+                        Some(&"mate") => score = Some(if v > 0 { 10000 - v } else { -10000 - v }),
+                        _ => {}
+                    }
+                }
+            } else if t.first() == Some(&"bestmove") {
+                return (score, t.get(1).unwrap_or(&"0000").to_string());
+            }
+        }
+    }
+
     fn best(&mut self, fen: &str, movetime: u64) -> String {
         self.send(&format!("position fen {fen}"));
         self.send(&format!("go movetime {movetime}"));
@@ -471,30 +559,50 @@ fn run_games<F>(games: usize, workers: usize, mk: F) -> Vec<GameResult>
 where
     F: Fn(usize) -> (Player, Player, Option<Probes>) + Send + Sync + 'static,
 {
+    run_games_sprt(games, workers, mk, None)
+}
+
+/// Like `run_games`, but stops handing out new games once the SPRT has accepted H0 or H1.
+fn run_games_sprt<F>(games: usize, workers: usize, mk: F, sprt: Option<Sprt>) -> Vec<GameResult>
+where
+    F: Fn(usize) -> (Player, Player, Option<Probes>) + Send + Sync + 'static,
+{
+    let stop = Arc::new(AtomicBool::new(false));
     let mk = Arc::new(mk);
     let next = Arc::new(Mutex::new(0usize));
     let out = Arc::new(Mutex::new(Vec::new()));
     let mut hs = Vec::new();
     for _ in 0..workers {
-        let (mk, next, out) = (Arc::clone(&mk), Arc::clone(&next), Arc::clone(&out));
+        let (mk, next, out, stop) = (Arc::clone(&mk), Arc::clone(&next), Arc::clone(&out), Arc::clone(&stop));
         hs.push(std::thread::spawn(move || loop {
             let i = {
                 let mut n = next.lock().unwrap();
-                if *n >= games {
+                if *n >= games || stop.load(Ordering::Relaxed) {
                     break;
                 }
                 *n += 1;
                 *n - 1
             };
             let (mut a, mut b, probe) = mk(i);
-            let opening = OPENINGS[(i / 2) % OPENINGS.len()];
+            let opening = opening_for(i);
             let first_is_white = i % 2 == 0;
             let r = match probe {
                 Some(mut p) => play_game(&mut a, &mut b, opening, first_is_white, Some(&mut p)),
                 None => play_game(&mut a, &mut b, opening, first_is_white, None),
             };
             eprintln!("game {} done: score {} plies {}", i + 1, r.score, r.plies);
-            out.lock().unwrap().push((i, r));
+            let mut o = out.lock().unwrap();
+            o.push((i, r));
+            if let Some(t) = sprt {
+                let scores: Vec<f64> = o.iter().map(|(_, r)| r.score).collect();
+                let llr = t.llr(&scores);
+                if scores.len() % 20 == 0 {
+                    eprintln!("SPRT after {} games: LLR {:.2} (bounds {:.2}, {:.2})", scores.len(), llr, t.lower, t.upper);
+                }
+                if llr >= t.upper || llr <= t.lower {
+                    stop.store(true, Ordering::Relaxed);
+                }
+            }
         }));
     }
     for h in hs {
@@ -556,6 +664,170 @@ fn summary(label: &str, rs: &[GameResult]) {
     );
 }
 
+struct PgnGame {
+    white: String,
+    black: String,
+    result: String,
+    opening_plies: usize,
+    moves: Vec<String>,
+}
+
+fn parse_pgn(text: &str) -> Vec<PgnGame> {
+    let mut games = Vec::new();
+    let mut cur: Option<PgnGame> = None;
+    let mut movetext = String::new();
+    let finish = |cur: &mut Option<PgnGame>, movetext: &mut String, games: &mut Vec<PgnGame>| {
+        if let Some(mut g) = cur.take() {
+            let mut clean = String::new();
+            let mut depth = 0;
+            for ch in movetext.chars() {
+                match ch {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    c if depth == 0 => clean.push(c),
+                    _ => {}
+                }
+            }
+            for tok in clean.split_whitespace() {
+                let t = tok.trim_end_matches(|c| c == '+' || c == '#' || c == '!' || c == '?');
+                if t.is_empty() || matches!(tok, "1-0" | "0-1" | "1/2-1/2" | "*") || t.ends_with('.') {
+                    continue;
+                }
+                // "12.Nf3" style tokens
+                let t = t.rsplit('.').next().unwrap_or(t);
+                if !t.is_empty() {
+                    g.moves.push(t.to_string());
+                }
+            }
+            games.push(g);
+        }
+        movetext.clear();
+    };
+    for line in text.lines() {
+        let l = line.trim();
+        if l.starts_with('[') {
+            if !movetext.trim().is_empty() {
+                finish(&mut cur, &mut movetext, &mut games);
+            }
+            let g = cur.get_or_insert(PgnGame { white: String::new(), black: String::new(), result: String::new(), opening_plies: 0, moves: vec![] });
+            let inner = l.trim_start_matches('[').trim_end_matches(']');
+            if let Some((k, v)) = inner.split_once(' ') {
+                let v = v.trim().trim_matches('"').to_string();
+                match k {
+                    "White" => g.white = v,
+                    "Black" => g.black = v,
+                    "Result" => g.result = v,
+                    "Annotator" => g.opening_plies = v.split_whitespace().nth(1).and_then(|n| n.parse().ok()).unwrap_or(0),
+                    _ => {}
+                }
+            }
+        } else if !l.is_empty() {
+            movetext.push_str(l);
+            movetext.push(' ');
+        }
+    }
+    finish(&mut cur, &mut movetext, &mut games);
+    games
+}
+
+/// `scan-losses`: replays the games a player lost and reports where the evaluation was thrown away,
+/// as judged by an analysis engine (Stockfish, or any UCI engine).
+fn scan_losses(args: &Args) {
+    let pgn_path = args.str("pgn", "");
+    let engine = args.str("engine", "/usr/games/stockfish");
+    let bot = args.str("bot", "");
+    let movetime: u64 = args.num("movetime", 300);
+    let threshold: i32 = args.num("threshold", 150);
+    let top: usize = args.num("top", 3);
+    let net = args.str("net", "");
+    assert!(!pgn_path.is_empty() && !bot.is_empty(), "usage: scan-losses --pgn FILE --bot NAME_SUBSTRING [--engine PATH] [--movetime MS] [--threshold CP] [--top K] [--net NNUE]");
+    let games = parse_pgn(&std::fs::read_to_string(&pgn_path).expect("read pgn"));
+    let mut an = UciProc::start(&engine, None, if net.is_empty() { None } else { Some(net.as_str()) });
+    let (mut lost, mut with_blunder, mut total_big) = (0usize, 0usize, 0usize);
+    let mut phase = [0usize; 3];
+    let mut collapse_moves: Vec<usize> = Vec::new();
+    let mut piece_counts: HashMap<char, usize> = HashMap::new();
+    for (gi, g) in games.iter().enumerate() {
+        let bot_white = g.white.contains(&bot);
+        let bot_black = g.black.contains(&bot);
+        let lost_game = (bot_white && g.result == "0-1") || (bot_black && g.result == "1-0");
+        if !lost_game || (bot_white && bot_black) {
+            continue;
+        }
+        lost += 1;
+        let bot_color = if bot_white { Color::White } else { Color::Black };
+        let mut board = BoardState::default();
+        let mut drops: Vec<(i32, usize, String, String, String, i32, i32)> = Vec::new();
+        let mut collapse: Option<usize> = None;
+        let mut below = 0usize;
+        for (ply, tok) in g.moves.iter().enumerate() {
+            let legal = MoveGenerator::generate_legal_moves(&board);
+            let Some(mv) = legal.iter().find(|m| san(&board, m).trim_end_matches(|c| c == '+' || c == '#') == tok.as_str()).copied() else {
+                eprintln!("game {}: cannot match move {tok} at ply {ply}; stopping this game", gi + 1);
+                break;
+            };
+            // A forced move cannot be a mistake, and an engine that prints no score (single legal move,
+            // mate on the board) gives us nothing to compare: skip both.
+            if board.side_to_move == bot_color && ply >= g.opening_plies && legal.len() > 1 {
+                let fen = board.to_fen();
+                let (before, best) = an.eval(&fen, movetime);
+                let mut after_board = board.clone();
+                after_board.make_move(&mv);
+                let after = if MoveGenerator::generate_legal_moves(&after_board).is_empty() {
+                    Some(if after_board.is_in_check(after_board.side_to_move) { 10000 } else { 0 })
+                } else {
+                    an.eval(&after_board.to_fen(), movetime).0.map(|s| -s)
+                };
+                let (Some(before), Some(after)) = (before, after) else {
+                    board.make_move(&mv);
+                    continue;
+                };
+                if after < -threshold && below == 0 {
+                    collapse = Some(ply / 2 + 1);
+                }
+                below = if after < -threshold { below + 1 } else { 0 };
+                // Beyond +-1000 cp a game is decided: do not count further slides in a lost position.
+                let (b, a) = (before.clamp(-1000, 1000), after.clamp(-1000, 1000));
+                let drop = b - a;
+                if drop >= threshold && before > -600 {
+                    let piece = board.piece_at(mv.from).map(|(p, _)| format!("{p:?}")).unwrap_or_default();
+                    drops.push((drop, ply / 2 + 1, tok.clone(), best, fen, before, after));
+                    *piece_counts.entry(piece.chars().next().unwrap_or('?')).or_insert(0) += 1;
+                }
+            }
+            board.make_move(&mv);
+        }
+        if below == 0 {
+            collapse = None; // recovered at the end: not a one-way collapse
+        }
+        if let Some(c) = collapse {
+            collapse_moves.push(c);
+        }
+        drops.sort_by(|a, b| b.0.cmp(&a.0));
+        if !drops.is_empty() {
+            with_blunder += 1;
+        }
+        total_big += drops.len();
+        println!("game {} ({} vs {}): {} move(s) dropping >= {threshold} cp{}", gi + 1, g.white, g.black, drops.len(),
+            collapse.map(|c| format!(", eval stayed below -{threshold} from move {c}")).unwrap_or_default());
+        for d in drops.iter().take(top) {
+            let m = d.1;
+            phase[if m <= 15 { 0 } else if m <= 30 { 1 } else { 2 }] += 1;
+            println!("   move {} {}: {} -> {} (-{} cp), analysis engine preferred {}\n     {}", d.1, d.2, d.5, d.6, d.0, d.3, d.4);
+        }
+    }
+    println!("\nSUMMARY: {lost} lost games scanned; {with_blunder} contain a drop >= {threshold} cp ({total_big} drops in total)");
+    println!("  games lost WITHOUT any single big drop (gradual losses): {}", lost - with_blunder);
+    println!("  biggest drops by move number (top {top} per game): moves 1-15: {}, 16-30: {}, 31+: {}", phase[0], phase[1], phase[2]);
+    if !collapse_moves.is_empty() {
+        collapse_moves.sort();
+        println!("  eval stayed below -{threshold} (bot's view) from move: median {}, earliest {}, latest {}", collapse_moves[collapse_moves.len() / 2], collapse_moves[0], collapse_moves[collapse_moves.len() - 1]);
+    }
+    let mut pc: Vec<_> = piece_counts.into_iter().collect();
+    pc.sort_by(|a, b| b.1.cmp(&a.1));
+    println!("  piece moved in the big drops: {:?}", pc);
+}
+
 fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let cmd = argv.first().cloned().unwrap_or_default();
@@ -565,7 +837,88 @@ fn main() {
     let workers: usize = args.num("workers", 2);
     let seed: u64 = args.num("seed", 1);
 
+    if let Some(f) = args.map.get("openings").filter(|f| !f.is_empty()) {
+        let text = std::fs::read_to_string(f).unwrap_or_else(|e| panic!("cannot read {f}: {e}"));
+        let v: Vec<String> = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(str::to_string).collect();
+        assert!(!v.is_empty(), "{f} has no openings");
+        eprintln!("{} openings loaded from {f}", v.len());
+        let _ = OPENING_FILE.set(v);
+    }
+    let sprt = Sprt::parse(&args.str("sprt", ""));
+
     match cmd.as_str() {
+        "scan-losses" => scan_losses(&args),
+        "gen-openings" => {
+            use rand::Rng;
+            let out_path = args.str("out", "openings.txt");
+            let count: usize = args.num("count", 4000);
+            let plies: usize = args.num("plies", 8);
+            let maxcp: i32 = args.num("maxcp", 120);
+            let depth: u8 = args.num("depth", 7);
+            let found = Arc::new(Mutex::new((std::collections::HashSet::<u64>::new(), Vec::<String>::new())));
+            let tried = Arc::new(Mutex::new(0usize));
+            let mut hs = Vec::new();
+            for w in 0..workers {
+                let (found, tried) = (Arc::clone(&found), Arc::clone(&tried));
+                hs.push(std::thread::spawn(move || {
+                    let mut rng = StdRng::seed_from_u64(seed * 31 + w as u64);
+                    let engine = SearchEngine::new(1);
+                    engine.set_hash_size(16);
+                    loop {
+                        if found.lock().unwrap().1.len() >= count {
+                            break;
+                        }
+                        *tried.lock().unwrap() += 1;
+                        let mut b = BoardState::default();
+                        let mut line = Vec::new();
+                        let mut ok = true;
+                        for _ in 0..plies {
+                            let legal = MoveGenerator::generate_legal_moves(&b);
+                            if legal.is_empty() {
+                                ok = false;
+                                break;
+                            }
+                            // Sensible random play: any move within 80 cp of the best at depth 3.
+                            let rs = engine.score_root_moves(&b, 3, 0, 80);
+                            let best = rs.moves.first().map_or(0, |m| m.score);
+                            let good: Vec<Move> = rs.moves.iter().filter(|m| m.exact && m.score >= best - 80).map(|m| m.mv).collect();
+                            let m = if good.is_empty() { legal[rng.gen_range(0..legal.len())] } else { good[rng.gen_range(0..good.len())] };
+                            line.push(m.to_uci());
+                            b.make_move(&m);
+                        }
+                        if !ok || b.is_in_check(b.side_to_move) || MoveGenerator::generate_legal_moves(&b).is_empty() {
+                            continue;
+                        }
+                        if found.lock().unwrap().0.contains(&b.hash) {
+                            continue;
+                        }
+                        engine.new_game();
+                        let r = engine.search(b.clone(), depth, None);
+                        if r.score.abs() > maxcp {
+                            continue;
+                        }
+                        let mut f = found.lock().unwrap();
+                        if f.0.insert(b.hash) && f.1.len() < count {
+                            f.1.push(line.join(" "));
+                            if f.1.len() % 250 == 0 {
+                                eprintln!("{} openings ({} tried)", f.1.len(), *tried.lock().unwrap());
+                            }
+                        }
+                    }
+                }));
+            }
+            for h in hs {
+                h.join().unwrap();
+            }
+            let f = found.lock().unwrap();
+            let mut text = format!("# {} openings: {plies} plies from the start (random among moves within 80 cp of best), |eval| <= {maxcp} cp at depth {depth}, unique positions, seed {seed}\n", f.1.len());
+            for l in &f.1 {
+                text.push_str(l);
+                text.push('\n');
+            }
+            std::fs::write(&out_path, text).unwrap();
+            println!("wrote {} openings to {out_path} ({} candidates tried)", f.1.len(), tried.lock().unwrap());
+        }
         "match" => {
             let player = args.str("player", "adaptive");
             let opp: u32 = args.num("opp", 1200);
@@ -585,14 +938,14 @@ fn main() {
                 Kind::Styled { level: opp, weights: planted(&style) }
             };
             let pk2 = pk.clone();
-            let rs = run_games(games, workers, move |i| {
+            let rs = run_games_sprt(games, workers, move |i| {
                 let probes = probe.then(|| {
                     let e = SearchEngine::new(1);
                     e.set_hash_size(16);
                     Probes { first: OpponentModel::new(), second: OpponentModel::new(), engine: e }
                 });
                 (Player::new(pk2.clone(), movetime, seed * 1000 + i as u64), Player::new(ok.clone(), movetime, seed * 7000 + i as u64), probes)
-            });
+            }, sprt);
             let opp_label = if !opp_spec.is_empty() {
                 opp_spec.clone()
             } else if !sf_path.is_empty() {
@@ -601,12 +954,24 @@ fn main() {
                 format!("level {opp}{}", if style.is_empty() { String::new() } else { format!(" ({style})") })
             };
             summary(&format!("{player} vs {opp_label}"), &rs);
+            if let Some(t) = sprt {
+                let scores: Vec<f64> = rs.iter().map(|r| r.score).collect();
+                let llr = t.llr(&scores);
+                let verdict = if llr >= t.upper {
+                    "H1 accepted: the tested player is at least elo1 stronger"
+                } else if llr <= t.lower {
+                    "H0 accepted: the tested player is not elo1 stronger (no gain)"
+                } else {
+                    "inconclusive (game limit reached)"
+                };
+                println!("SPRT elo0={} elo1={}: LLR {:.2} [{:.2}, {:.2}] after {} games -> {verdict}", t.elo0, t.elo1, llr, t.lower, t.upper, scores.len());
+            }
             let pgn_prefix = args.str("pgn", "");
             if !pgn_prefix.is_empty() {
                 // Scores are from the tested player's side: 1.0 win, 0.5 draw, 0.0 loss.
                 let (mut all, mut draws, mut wins, mut keep) = (String::new(), String::new(), String::new(), String::new());
                 for (i, r) in rs.iter().enumerate() {
-                    let text = pgn(r, i + 1, OPENINGS[(i / 2) % OPENINGS.len()]);
+                    let text = pgn(r, i + 1, opening_for(i));
                     all.push_str(&text);
                     if r.score == 0.5 {
                         draws.push_str(&text);
@@ -713,5 +1078,33 @@ fn main() {
             }
         }
         _ => eprintln!("usage: adaptive_bench match|calibrate|style [--games G] [--movetime MS] ..."),
+    }
+}
+
+#[cfg(test)]
+mod sprt_tests {
+    use super::*;
+
+    #[test]
+    fn llr_has_the_right_sign_and_size() {
+        // 55% over 2000 games is about +35 Elo: strongly H1 for [0, 10]... and H0 for [-10, 0] is rejected too.
+        assert!(sprt_llr(700.0, 800.0, 500.0, 0.0, 10.0) > 2.94);
+        // 45%: H0 accepted.
+        assert!(sprt_llr(500.0, 800.0, 700.0, 0.0, 10.0) < -2.94);
+        // exactly 50% over 1000 games drifts only slightly towards H0 for [0, 10].
+        let l = sprt_llr(300.0, 400.0, 300.0, 0.0, 10.0);
+        assert!(l < 0.0 && l > -1.5, "{l}");
+        // too few games or no variance: no verdict.
+        assert_eq!(sprt_llr(1.0, 0.0, 0.0, 0.0, 10.0), 0.0);
+        assert_eq!(sprt_llr(10.0, 0.0, 0.0, 0.0, 10.0), 0.0);
+    }
+
+    #[test]
+    fn bounds_match_alpha_beta() {
+        let t = Sprt::parse("0,5").unwrap();
+        assert!((t.upper - 2.944).abs() < 0.01 && (t.lower + 2.944).abs() < 0.01);
+        let t = Sprt::parse("0,5,0.05,0.2").unwrap();
+        assert!((t.upper - ((0.8f64) / 0.05).ln()).abs() < 1e-9);
+        assert!(Sprt::parse("garbage").is_none());
     }
 }

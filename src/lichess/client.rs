@@ -231,6 +231,45 @@ impl LichessClient {
         Ok(id.to_string())
     }
 
+    /// Start a game against Lichess's built-in Stockfish (`level` 1..=8). The game begins at once
+    /// and shows up on the event stream; returns its id.
+    pub fn create_ai_game(
+        &self,
+        level: u8,
+        limit_secs: u32,
+        increment_secs: u32,
+        white: bool,
+    ) -> Result<String, ApiError> {
+        if !(1..=8).contains(&level) {
+            return Err(ApiError::BadInput(format!("AI level {level}")));
+        }
+        let level = level.to_string();
+        let limit = limit_secs.to_string();
+        let inc = increment_secs.to_string();
+        let color = if white { "white" } else { "black" };
+        let mut form: Vec<(&str, &str)> = vec![("level", level.as_str()), ("color", color), ("variant", "standard")];
+        // limit and increment both 0 = no clock at all (unlimited time).
+        if limit_secs > 0 || increment_secs > 0 {
+            form.push(("clock.limit", limit.as_str()));
+            form.push(("clock.increment", inc.as_str()));
+        }
+        let body = self
+            .api
+            .post(&self.url("/api/challenge/ai"))
+            .set("Authorization", &self.auth)
+            .send_form(&form)
+            .map_err(map_err)?
+            .into_string()
+            .map_err(|e| ApiError::Transport(e.to_string()))?;
+        let v: Value = serde_json::from_str(&body)
+            .map_err(|e| ApiError::Status(200, format!("AI game response is not JSON: {e}")))?;
+        let id = v["id"].as_str().or_else(|| v["gameId"].as_str()).unwrap_or("");
+        if !valid_id(id) {
+            return Err(ApiError::Status(200, "AI game response had no usable id".into()));
+        }
+        Ok(id.to_string())
+    }
+
     pub fn cancel_challenge(&self, id: &str) -> Result<(), ApiError> {
         if !valid_id(id) {
             return Err(ApiError::BadInput(format!("challenge id {id:?}")));

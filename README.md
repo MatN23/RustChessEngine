@@ -142,3 +142,10 @@ centipawn scale and cost about 250 Elo. To compare against the handcrafted eval 
 
 The net bundled results in CHANGES.md are weaker than the handcrafted eval: it was trained on
 only ~380k positions. Expect NNUE to pay off with tens of millions.
+
+### NNUE v2 (experimental, king buckets)
+
+`nnue_train` (Rust, multithreaded) trains a king-bucketed net from the same data files; the engine
+loads both file versions through `EvalFile`. In a small test (378k positions) it did **worse** than
+the plain net, so it is only worth using if a match says so: see `tools/nnue_v2_pipeline.sh`, which
+trains it on all data from `tools/nnue_pipeline.sh` and promotes it only if it wins a head-to-head.

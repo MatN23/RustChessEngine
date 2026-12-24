@@ -56,3 +56,7 @@ opt-level = 1
 [[bin]]
 name = "nnue_datagen"
 path = "src/nnue_datagen.rs"
+
+[[bin]]
+name = "nnue_train"
+path = "src/nnue_train.rs"

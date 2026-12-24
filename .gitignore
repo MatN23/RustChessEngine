@@ -9,3 +9,13 @@ __pycache__/
 tmp/
 build_log.txt
 benchmarks/
+*.bin
+*.result
+*.result.npz
+*.txt
+*.pgn
+net_r2.nnue
+net_r2.nnue.npz
+net_r4.nnue
+net_r4.nnue.npz
+best.nnue
