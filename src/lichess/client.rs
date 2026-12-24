@@ -103,12 +103,12 @@ impl LichessClient {
         let api = ureq::AgentBuilder::new()
             .timeout_connect(Duration::from_secs(10))
             .timeout(Duration::from_secs(15))
-            .user_agent("RustChessEngine-lichess-bot")
+            .user_agent("Gossan-lichess-bot")
             .build();
         let stream = ureq::AgentBuilder::new()
             .timeout_connect(Duration::from_secs(10))
             .timeout_read(Duration::from_secs(90))
-            .user_agent("RustChessEngine-lichess-bot")
+            .user_agent("Gossan-lichess-bot")
             .build();
         LichessClient {
             base: base_url.trim_end_matches('/').to_string(),

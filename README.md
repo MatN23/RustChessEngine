@@ -1,4 +1,9 @@
-# RustChessEngine
+<p align="center"><img src="assets/logo.png" alt="Gossan logo" width="128" height="128" /></p>
+
+# Gossan
+
+*Formerly RustChessEngine. The GitHub repository, the crate and the binaries (`chess_uci`, `adaptive_bench`, ...) keep
+their old names.*
 
 A chess engine written in pure Rust: bitboards, magic move generation, a Lazy-SMP principal-variation
 search, a handcrafted tapered evaluation, a UCI front end and a native Lichess bot. There is no Python

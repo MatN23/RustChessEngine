@@ -409,7 +409,7 @@ impl UCIEngine {
     }
 
     fn uci(&self) {
-        println!("id name RustChessEngine v6.0");
+        println!("id name Gossan v6.0");
         println!("id author Enhanced Rust Team");
         println!("option name Hash type spin default 512 min 16 max 32768");
         println!("option name Threads type spin default {} min 1 max 256", self.search_engine.threads());
