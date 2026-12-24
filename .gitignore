@@ -19,3 +19,7 @@ net_r2.nnue.npz
 net_r4.nnue
 net_r4.nnue.npz
 best.nnue
+# NNUE data and nets: keep only the chosen net and the opening list
+nnue/*
+!nnue/net_r3.nnue
+!nnue/openings_*.txt
