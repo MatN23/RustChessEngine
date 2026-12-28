@@ -793,6 +793,22 @@ mod eval_cache {
 /// head-to-head against the previous weights (25% weights: 62.5%, regression fit: 56%).
 const EVAL_WEIGHTS: [i32; 11] = [100, 50, 100, 50, 50, 50, 100, 50, 100, 100, 100];
 
+/// A/B switches, read once from the environment: set to anything to use the pre-optimisation code
+/// path (ENGINE_LEGACY_SEE, ENGINE_LEGACY_HANG). Results must be identical either way.
+fn env_flag(cell: &'static std::sync::OnceLock<bool>, name: &str) -> bool {
+    *cell.get_or_init(|| std::env::var_os(name).is_some())
+}
+
+fn legacy_see() -> bool {
+    static F: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    env_flag(&F, "ENGINE_LEGACY_SEE")
+}
+
+fn legacy_hang() -> bool {
+    static F: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    env_flag(&F, "ENGINE_LEGACY_HANG")
+}
+
 impl Evaluator {
     /// Per-term breakdown (White perspective) written to stderr; used by the `evalterms` UCI command.
     pub fn debug_terms(board: &BoardState) {
@@ -892,9 +908,17 @@ impl Evaluator {
         // Network evaluation replaces the classical sum; the tactical flag still comes from the
         // attack maps so the search's pruning safeguards behave the same.
         if let Some(score) = crate::nnue::evaluate(board) {
-            let wa = build_attack_map(board, 0, &ATTACK_TABLES);
-            let ba = build_attack_map(board, 1, &ATTACK_TABLES);
-            let (_, hanging) = Self::hanging_piece_evaluation(board, wa, ba);
+            // Only the flag is needed (not the score term), so check the side to move alone and stop
+            // at the first loose piece that loses material.
+            let stm = board.side_to_move as usize;
+            let enemy = build_attack_map(board, 1 - stm, &ATTACK_TABLES);
+            let own = build_attack_map(board, stm, &ATTACK_TABLES);
+            let hanging = if legacy_hang() {
+                let (wa, ba) = if stm == 0 { (own, enemy) } else { (enemy, own) };
+                Self::hanging_piece_evaluation(board, wa, ba).1
+            } else {
+                Self::has_hanging_piece(board, stm, enemy, own)
+            };
             return (score.clamp(-20000, 20000), hanging);
         }
 
@@ -991,6 +1015,34 @@ impl Evaluator {
         };
 
         (evaluation, side_to_move_has_hanging_piece)
+    }
+
+    /// `hanging_piece_risk(..) > 0` without computing the total: returns at the first victim
+    /// that an attacker wins by static exchange.
+    fn has_hanging_piece(
+        board: &BoardState,
+        victim_color: usize,
+        enemy_attack_map: Bitboard,
+        own_attack_map: Bitboard,
+    ) -> bool {
+        let attacker_color = 1 - victim_color;
+        for piece_type in 1..=5 {
+            let mut victims = board.pieces[victim_color][piece_type] & enemy_attack_map & !own_attack_map;
+            while victims != 0 {
+                let square = victims.trailing_zeros() as u8;
+                victims &= victims - 1;
+                let mut candidates = Self::attackers_to(board, square, board.all_pieces, &ATTACK_TABLES)
+                    & board.color_bb[attacker_color];
+                while candidates != 0 {
+                    let attacker_square = candidates.trailing_zeros() as u8;
+                    candidates &= candidates - 1;
+                    if Self::see(board, attacker_square, square, piece_type, attacker_color) > 0 {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
     }
 
     fn hanging_piece_risk(
@@ -1107,6 +1159,121 @@ impl Evaluator {
     ///
     /// Returns the net material gain from the perspective of `side`.
     pub fn see(board: &BoardState, from: u8, to: u8, target_piece: usize, side: usize) -> i32 {
+        if legacy_see() {
+            return Self::see_reference(board, from, to, target_piece, side);
+        }
+        let tables = &ATTACK_TABLES;
+
+        // Swap list on the stack (max 32 captures in a chain is more than enough).
+        let mut gain: [i32; 32] = [0; 32];
+        let mut depth: usize = 0;
+
+        // The moving piece is the attacker piece that starts the sequence.
+        let attacker_piece = {
+            let mut found = 0usize;
+            for pt in 1..=6usize {
+                if board.pieces[side][pt] & (1u64 << from) != 0 {
+                    found = pt;
+                    break;
+                }
+            }
+            found
+        };
+        if attacker_piece == 0 {
+            return 0;
+        }
+
+        // Initial gain: we capture target_piece.
+        gain[0] = Self::SEE_VALUES[target_piece];
+
+        // Simulated occupancy - remove the initial attacker.
+        let mut occupied = board.all_pieces & !(1u64 << from);
+
+        // The piece now sitting on `to` (i.e., the attacker that just moved).
+        let mut current_piece_value = Self::SEE_VALUES[attacker_piece];
+
+        // Side that gets to recapture next.
+        let mut side_to_move = 1 - side;
+
+        // Attackers to `to` with the initial attacker removed (reveals x-rays behind it).
+        let mut all_attackers = Self::attackers_to(board, to, occupied, tables);
+        // Only consider pieces still on the board.
+        all_attackers &= occupied;
+        // Sliders that can join the exchange once a piece in front of them is gone.
+        let diag_sliders = board.pieces[0][Piece::Bishop as usize]
+            | board.pieces[1][Piece::Bishop as usize]
+            | board.pieces[0][Piece::Queen as usize]
+            | board.pieces[1][Piece::Queen as usize];
+        let orth_sliders = board.pieces[0][Piece::Rook as usize]
+            | board.pieces[1][Piece::Rook as usize]
+            | board.pieces[0][Piece::Queen as usize]
+            | board.pieces[1][Piece::Queen as usize];
+
+        loop {
+            depth += 1;
+            if depth >= 32 {
+                break;
+            }
+
+            // Negamax-style: gain[d] = value_of_piece_just_placed - gain[d-1]
+            gain[depth] = current_piece_value - gain[depth - 1];
+
+            // Early prune: if even capturing for free can't improve the position
+            // for either side, stop.
+            if (-gain[depth - 1]).max(gain[depth]) < 0 {
+                break;
+            }
+
+            // Find the least valuable attacker for `side_to_move`.
+            let (attacker_sq, pt) = match Self::find_least_valuable_attacker_from(
+                all_attackers, board, side_to_move,
+            ) {
+                Some(v) => v,
+                None => break, // No more attackers for this side - sequence ends.
+            };
+
+            // Don't allow king captures if the opponent still has attackers.
+            if pt == Piece::King as usize {
+                let opponent = 1 - side_to_move;
+                if all_attackers & board.color_bb[opponent] & occupied != 0 {
+                    break;
+                }
+            }
+
+            // Remove the attacker from occupancy (simulates moving it to `to`).
+            occupied ^= 1u64 << attacker_sq;
+            current_piece_value = Self::SEE_VALUES[pt];
+
+            // Removing the piece can only open lines, so add the sliders it was hiding instead of
+            // recomputing every attacker. A knight is never on a ray towards `to`: nothing to add.
+            if pt != Piece::Knight as usize {
+                if pt != Piece::Rook as usize {
+                    all_attackers |= tables.get_bishop_attacks(to, occupied) & diag_sliders;
+                }
+                if pt != Piece::Pawn as usize && pt != Piece::Bishop as usize {
+                    all_attackers |= tables.get_rook_attacks(to, occupied) & orth_sliders;
+                }
+            }
+            all_attackers &= occupied;
+
+            side_to_move = 1 - side_to_move;
+        }
+
+        // Backward propagation (minimax on the gain array).
+        // At each depth, the side to move picks the better of:
+        //   - stand pat  -> keeps -gain[d-1]
+        //   - recapture  -> gets  gain[d]
+        while depth > 1 {
+            depth -= 1;
+            gain[depth - 1] = -((-gain[depth - 1]).max(gain[depth]));
+        }
+
+        gain[0]
+    }
+
+    /// Original SEE that recomputes every attacker each step; kept to check the fast version
+    /// (and selectable at run time with `ENGINE_LEGACY_SEE=1` for A/B tests).
+    pub fn see_reference(board: &BoardState, from: u8, to: u8, target_piece: usize, side: usize) -> i32 {
         let tables = &ATTACK_TABLES;
 
         // Swap list on the stack (max 32 captures in a chain is more than enough).
@@ -2412,6 +2579,80 @@ fn build_attack_map(board: &BoardState, color: usize, tables: &AttackTables) -> 
 mod evaluation_regression_tests {
     use super::*;
     use crate::board::BoardState;
+
+    /// The x-ray-incremental SEE must equal the original full-recompute SEE for every capture,
+    /// on thousands of positions from random games (including many with stacked sliders).
+    #[test]
+    fn has_hanging_piece_matches_the_full_evaluation_flag() {
+        use crate::movegen::MoveGenerator;
+        let mut rng = 0x1357_9bdf_2468_ace0u64;
+        let mut next = move || {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            rng
+        };
+        let (mut yes, mut no) = (0, 0);
+        for _game in 0..150 {
+            let mut b = BoardState::default();
+            for _ply in 0..140 {
+                let moves = MoveGenerator::generate_legal_moves(&b);
+                if moves.is_empty() {
+                    break;
+                }
+                let wa = build_attack_map(&b, 0, &ATTACK_TABLES);
+                let ba = build_attack_map(&b, 1, &ATTACK_TABLES);
+                let expected = Evaluator::hanging_piece_evaluation(&b, wa, ba).1;
+                let stm = b.side_to_move as usize;
+                let (enemy, own) = if stm == 0 { (ba, wa) } else { (wa, ba) };
+                assert_eq!(Evaluator::has_hanging_piece(&b, stm, enemy, own), expected, "{}", b.to_fen());
+                if expected { yes += 1 } else { no += 1 }
+                let mv = moves[(next() % moves.len() as u64) as usize];
+                b.make_move(&mv);
+            }
+        }
+        assert!(yes > 200 && no > 200, "yes {yes} no {no}");
+    }
+
+    #[test]
+    fn fast_see_matches_reference() {
+        use crate::movegen::MoveGenerator;
+        let mut rng = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            rng
+        };
+        let mut checked = 0usize;
+        for _game in 0..120 {
+            let mut b = BoardState::default();
+            for _ply in 0..160 {
+                let moves = MoveGenerator::generate_legal_moves(&b);
+                if moves.is_empty() {
+                    break;
+                }
+                for mv in MoveGenerator::generate_captures(&b).iter() {
+                    let side = b.side_to_move as usize;
+                    let target = if mv.flags == crate::movegen::EP_CAPTURE {
+                        Piece::Pawn as usize
+                    } else {
+                        match b.piece_at(mv.to) {
+                            Some((p, _)) => p as usize,
+                            None => continue,
+                        }
+                    };
+                    let fast = Evaluator::see(&b, mv.from, mv.to, target, side);
+                    let slow = Evaluator::see_reference(&b, mv.from, mv.to, target, side);
+                    assert_eq!(fast, slow, "SEE differs for {}{} in {}", mv.from, mv.to, b.to_fen());
+                    checked += 1;
+                }
+                let mv = moves[(next() % moves.len() as u64) as usize];
+                b.make_move(&mv);
+            }
+        }
+        assert!(checked > 5000, "only {checked} captures checked");
+    }
 
     /// A loose enemy piece is worth more to the side that is on the move (it can take it now)
     /// than to the side that is not (the victim can still save it). The weights used to be

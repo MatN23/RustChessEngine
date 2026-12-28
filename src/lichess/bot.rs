@@ -88,6 +88,25 @@ pub struct BotStats {
     pub panics: AtomicUsize,
     pub accepted: AtomicUsize,
     pub declined: AtomicUsize,
+    /// Results of games against the Lichess AI, from our side.
+    pub ai_wins: AtomicUsize,
+    pub ai_draws: AtomicUsize,
+    pub ai_losses: AtomicUsize,
+}
+
+/// Our result of a finished game from a `gameFinish` event: `Some(1.0)` win, `Some(0.5)` draw,
+/// `Some(0.0)` loss, `None` if it cannot be told (aborted game, missing colour).
+pub fn finish_score(game: &Value) -> Option<f64> {
+    let status = game["status"]["name"].as_str().unwrap_or("");
+    if matches!(status, "aborted" | "noStart" | "unknownFinish") {
+        return None;
+    }
+    let mine = game["color"].as_str()?;
+    match game["winner"].as_str() {
+        Some(w) if w == mine => Some(1.0),
+        Some(_) => Some(0.0),
+        None => Some(0.5),
+    }
 }
 
 pub struct Bot {
@@ -114,6 +133,15 @@ impl Bot {
             if cfg.ponder { "on" } else { "off" },
             if cfg.full_budget { "on" } else { "off" }
         );
+        if cfg.engine_per_game {
+            println!(
+                "engine per game: up to {} game(s) x {} thread(s) x {} MB hash = {} MB hash in total",
+                cfg.max_games,
+                cfg.threads,
+                cfg.hash_mb,
+                cfg.max_games * cfg.hash_mb
+            );
+        }
         let engine = Arc::new(SearchEngine::new(cfg.threads));
         engine.set_hash_size(cfg.hash_mb);
         engine.set_full_budget(cfg.full_budget);
@@ -158,6 +186,15 @@ impl Bot {
     /// Runs until `shutdown` is set. Returns `Err` only for unrecoverable
     /// problems (revoked / invalid token).
     pub fn run(&self, shutdown: &AtomicBool) -> Result<(), String> {
+        if self.ctx.cfg.ai_level.is_some() {
+            let stop = AtomicBool::new(false);
+            return thread::scope(|scope| {
+                scope.spawn(|| self.ai_loop(shutdown, &stop));
+                let result = self.run_events(shutdown);
+                stop.store(true, Ordering::Relaxed);
+                result
+            });
+        }
         if !self.ctx.cfg.auto_challenge {
             return self.run_events(shutdown);
         }
@@ -241,6 +278,14 @@ impl Bot {
             }
             Some("gameFinish") => {
                 println!("game {} finished", ev["game"]["id"].as_str().unwrap_or("?"));
+                if self.ctx.cfg.ai_level.is_some() {
+                    match finish_score(&ev["game"]) {
+                        Some(s) if s == 1.0 => self.stats.ai_wins.fetch_add(1, Ordering::SeqCst),
+                        Some(s) if s == 0.5 => self.stats.ai_draws.fetch_add(1, Ordering::SeqCst),
+                        Some(_) => self.stats.ai_losses.fetch_add(1, Ordering::SeqCst),
+                        None => 0,
+                    };
+                }
             }
             _ => {}
         }
@@ -300,7 +345,14 @@ impl Bot {
         }
 
         println!("game started: {}/{id}", self.ctx.cfg.base_url);
-        let ctx = self.ctx.clone();
+        let mut ctx = self.ctx.clone();
+        if ctx.cfg.engine_per_game {
+            // Own engine (and TT) for this game; dropped, and its memory freed, when the game ends.
+            let e = Arc::new(SearchEngine::new(ctx.cfg.threads));
+            e.set_hash_size(ctx.cfg.hash_mb);
+            e.set_full_budget(ctx.cfg.full_budget);
+            ctx.engine = e;
+        }
         let games = Arc::clone(&self.games);
         let stats = Arc::clone(&self.stats);
         let id_owned = id.to_string();
@@ -417,6 +469,81 @@ impl Bot {
                 },
             }
         }
+    }
+}
+
+impl Bot {
+    /// CHALLENGE_AI=<level>: play AI_GAMES games against Lichess's Stockfish one after another,
+    /// alternating colours, and print the running score. Stops the bot when done.
+    fn ai_loop(&self, shutdown: &AtomicBool, stop: &AtomicBool) {
+        let cfg = &self.ctx.cfg;
+        let level = cfg.ai_level.unwrap_or(8);
+        let (limit, inc) = cfg.challenge_clock;
+        let clock = if limit == 0 && inc == 0 { "no clock".to_string() } else { format!("{limit}+{inc}") };
+        let parallel = cfg.ai_parallel.max(1);
+        println!(
+            "AI mode: {} games vs Lichess AI level {level}, {clock}, {parallel} at a time, alternating colours",
+            cfg.ai_games
+        );
+        let mut started = 0u32;
+        let mut fails = 0u32;
+        let mut last_report = (0usize, 0usize, 0usize);
+        let score = |stats: &BotStats| {
+            (
+                stats.ai_wins.load(Ordering::SeqCst),
+                stats.ai_draws.load(Ordering::SeqCst),
+                stats.ai_losses.load(Ordering::SeqCst),
+            )
+        };
+        let pct = |(w, d, l): (usize, usize, usize)| {
+            100.0 * (w as f64 + 0.5 * d as f64) / ((w + d + l).max(1) as f64)
+        };
+        'outer: while started < cfg.ai_games && !shutdown.load(Ordering::Relaxed) && !stop.load(Ordering::Relaxed) {
+            thread::sleep(Duration::from_secs(1));
+            let now_score = score(&self.stats);
+            if now_score != last_report {
+                last_report = now_score;
+                let (w, d, l) = now_score;
+                println!("AI score: +{w} ={d} -{l} ({:.1}%) after {} games", pct(now_score), w + d + l);
+            }
+            // Top up to `parallel` running games.
+            while started < cfg.ai_games && self.games.lock().unwrap().count() < parallel {
+                match self.ctx.client.create_ai_game(level, limit, inc, started % 2 == 0) {
+                    Ok(id) => {
+                        fails = 0;
+                        started += 1;
+                        self.games.lock().unwrap().try_reserve(&id, cfg.max_games.max(1));
+                        println!("AI game {started}/{}: {}/{id}", cfg.ai_games, cfg.base_url);
+                        thread::sleep(Duration::from_millis(300));
+                    }
+                    Err(e) => {
+                        fails += 1;
+                        // Lichess asks for a full minute of silence after a 429; retrying sooner extends the limit.
+                        let too_many = matches!(&e, ApiError::Status(429, _));
+                        let wait = if too_many {
+                            e.rate_limit_seconds().unwrap_or(0).clamp(65, 900)
+                        } else {
+                            e.rate_limit_seconds().unwrap_or(30).clamp(10, 600)
+                        };
+                        eprintln!("could not start AI game: {e} (retry in {wait}s)");
+                        if fails >= 5 {
+                            eprintln!("giving up after 5 failures in a row");
+                            break 'outer;
+                        }
+                        sleep_unless(shutdown, Duration::from_secs(wait));
+                        break;
+                    }
+                }
+            }
+        }
+        // Wait for the last games, print the final score, then stop the bot.
+        while self.games.lock().unwrap().count() > 0 && !shutdown.load(Ordering::Relaxed) {
+            thread::sleep(Duration::from_secs(2));
+        }
+        thread::sleep(Duration::from_secs(3));
+        let s = score(&self.stats);
+        println!("FINAL vs Lichess AI level {level}: +{} ={} -{}  score {:.1}%", s.0, s.1, s.2, pct(s));
+        shutdown.store(true, Ordering::Relaxed);
     }
 }
 

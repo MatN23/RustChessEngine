@@ -336,6 +336,10 @@ fn test_config(url: &str) -> Config {
         challenge_rated: false,
         challenge_interval_secs: 5,
         challenge_max_per_hour: 10,
+        ai_level: None,
+        ai_games: 10,
+        ai_parallel: 1,
+        engine_per_game: false,
     }
 }
 
@@ -839,4 +843,109 @@ fn auto_challenge_settings_are_validated() {
     // when the feature is off these settings are not checked
     cfg.auto_challenge = false;
     assert!(cfg.validate().is_ok());
+}
+
+#[test]
+fn ai_mode_settings_are_validated() {
+    let server = MockServer::start(MockOptions::default());
+    let mut cfg = test_config(&server.url);
+    cfg.ai_level = Some(8);
+    assert!(cfg.validate().is_ok());
+    cfg.ai_level = Some(9);
+    assert!(cfg.validate().is_err());
+    cfg.ai_level = Some(0);
+    assert!(cfg.validate().is_err());
+    cfg.ai_level = Some(8);
+    cfg.ai_games = 0;
+    assert!(cfg.validate().is_err());
+    cfg.ai_games = 5;
+    cfg.ai_parallel = 0;
+    assert!(cfg.validate().is_err());
+    cfg.ai_parallel = 8;
+    cfg.auto_challenge = true;
+    assert!(cfg.validate().is_err());
+    // no clock is fine for the AI mode but never for challenges to other bots
+    cfg.ai_level = None;
+    cfg.challenge_clock = (0, 0);
+    assert!(cfg.validate().is_err());
+    cfg.auto_challenge = false;
+    assert!(cfg.validate().is_ok());
+}
+
+#[test]
+fn finish_score_reads_game_finish_events() {
+    use super::bot::finish_score;
+    use serde_json::json;
+    let g = |color: &str, winner: Option<&str>, status: &str| {
+        let mut v = json!({"color": color, "status": {"name": status}});
+        if let Some(w) = winner {
+            v["winner"] = json!(w);
+        }
+        v
+    };
+    assert_eq!(finish_score(&g("white", Some("white"), "mate")), Some(1.0));
+    assert_eq!(finish_score(&g("black", Some("white"), "resign")), Some(0.0));
+    assert_eq!(finish_score(&g("black", None, "draw")), Some(0.5));
+    assert_eq!(finish_score(&g("black", None, "stalemate")), Some(0.5));
+    assert_eq!(finish_score(&g("white", None, "aborted")), None);
+    assert_eq!(finish_score(&json!({"status": {"name": "mate"}})), None);
+}
+
+#[test]
+fn create_ai_game_rejects_bad_levels() {
+    let server = MockServer::start(MockOptions::default());
+    let client = LichessClient::new(&server.url, TOKEN);
+    assert!(matches!(client.create_ai_game(0, 180, 2, true), Err(ApiError::BadInput(_))));
+    assert!(matches!(client.create_ai_game(9, 180, 2, true), Err(ApiError::BadInput(_))));
+}
+
+#[test]
+fn ai_parallel_turns_on_engine_per_game() {
+    // Config::from_env reads the process environment, so only the pure parts are checked here.
+    let server = MockServer::start(MockOptions::default());
+    let mut cfg = test_config(&server.url);
+    cfg.ai_level = Some(8);
+    cfg.ai_parallel = 8;
+    cfg.max_games = 8;
+    cfg.engine_per_game = true;
+    assert!(cfg.validate().is_ok());
+}
+
+/// Needs >= 2 free cores, hence `#[ignore]` (run with `-- --ignored`): two searches on two
+/// separate engines overlap in time, two on one shared engine are serialized by its search lock.
+#[test]
+#[ignore]
+fn separate_engines_search_in_parallel_shared_engine_does_not() {
+    use crate::board::BoardState;
+    use crate::search::SearchEngine;
+    use std::sync::Arc;
+    use std::time::Instant;
+    fn engine() -> Arc<SearchEngine> {
+        let e = Arc::new(SearchEngine::new(1));
+        e.set_hash_size(16);
+        e
+    }
+    fn run(a: Arc<SearchEngine>, b: Arc<SearchEngine>) -> u128 {
+        let t = Instant::now();
+        let h: Vec<_> = [a, b]
+            .into_iter()
+            .map(|e| {
+                std::thread::spawn(move || {
+                    e.search(BoardState::from_fen("r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 12").unwrap(), 32, Some(400));
+                })
+            })
+            .collect();
+        for x in h {
+            x.join().unwrap();
+        }
+        t.elapsed().as_millis()
+    }
+    let shared = engine();
+    let t_shared = run(shared.clone(), shared);
+    let t_sep = run(engine(), engine());
+    println!("shared {t_shared} ms, separate {t_sep} ms");
+    assert!(
+        t_shared as f64 > 1.5 * t_sep as f64,
+        "shared engine should take about twice as long as two separate ones: {t_shared} vs {t_sep} ms"
+    );
 }
