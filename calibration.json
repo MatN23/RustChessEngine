@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "target_elo": 1400,
+      "knob_elo": 1177.589966028868,
+      "estimated_elo": 1413.904842503685,
+      "ci_low": 1367.155327711814,
+      "ci_high": 1461.1662125853377,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 1500,
+      "knob_elo": 1369.0564262454677,
+      "estimated_elo": 1536.615697082087,
+      "ci_low": 1489.4473938478989,
+      "ci_high": 1585.1772635982184,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 1600,
+      "knob_elo": 1397.3695063768248,
+      "estimated_elo": 1533.1752229944477,
+      "ci_low": 1483.250008388227,
+      "ci_high": 1580.4994154138033,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 1700,
+      "knob_elo": 1542.3411921380407,
+      "estimated_elo": 1656.3422122299728,
+      "ci_low": 1607.5307739735058,
+      "ci_high": 1703.4872428558892,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 1800,
+      "knob_elo": 1661.005041238807,
+      "estimated_elo": 1834.8600702875601,
+      "ci_low": 1787.5598664058314,
+      "ci_high": 1883.492890489314,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 1900,
+      "knob_elo": 1687.6331651585037,
+      "estimated_elo": 1956.0714812660146,
+      "ci_low": 1909.0466545866018,
+      "ci_high": 2005.2394771013542,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 2000,
+      "knob_elo": 1799.759059772326,
+      "estimated_elo": 2031.354042247812,
+      "ci_low": 1984.279560119824,
+      "ci_high": 2079.6128834051933,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 2100,
+      "knob_elo": 1818.3189874921218,
+      "estimated_elo": 2172.247967301767,
+      "ci_low": 2125.0077405105426,
+      "ci_high": 2222.296513910591,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 2200,
+      "knob_elo": 1997.369506376825,
+      "estimated_elo": 2283.202208976827,
+      "ci_low": 2235.846348870559,
+      "ci_high": 2333.822398401937,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 2300,
+      "knob_elo": 1998.6689333365553,
+      "estimated_elo": 2359.643107748035,
+      "ci_low": 2312.3576001429497,
+      "ci_high": 2409.238468348268,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    },
+    {
+      "target_elo": 2400,
+      "knob_elo": 2088.232294251888,
+      "estimated_elo": 2427.854371256558,
+      "ci_low": 2381.5020761836377,
+      "ci_high": 2475.223964336898,
+      "games": 200,
+      "status": "Calibrated",
+      "reference": "Stockfish 19 (movetime 100 ms, 200 games)"
+    }
+  ]
+}
